@@ -114,6 +114,29 @@ footer{padding-block:26px;gap:10px}.sticky{padding-block:8px calc(8px + env(safe
 #catalog>details>.fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:370px){#catalog>details>.fields{grid-template-columns:minmax(0,1fr)}#catalog .bar button{font-size:14px}.catalogForm .tag{font-size:9px}}
 @media(max-width:850px){.hero h1{font-size:clamp(31px,min(9.2vw,5.1svh),57px)}}
+@media(max-width:850px){
+ main>section.pair:not(.chapter),#catalog,#legal,#faq,#quiz{padding-block:36px}
+ main>section.pair:not(.chapter){gap:20px}
+ main>section.pair:not(.chapter) figure{height:clamp(250px,79vw,445px)}
+ main>section.pair#expert figure{height:clamp(270px,81vw,420px)}
+ main>section:not(.hero) .tag{font-size:11px;letter-spacing:.13em;color:#75182a}
+ main>section:not(.hero) h2{font-size:clamp(30px,7.85vw,42px);line-height:1.07}
+ main>section.pair:not(.chapter) .rest>p{margin:0 0 18px}
+ main>section.pair:not(.chapter) .rest>details+p{margin-top:16px}
+ #legal .grid{gap:26px}
+ #legal article+article{border-top:var(--line);padding-top:26px;margin:0}
+ #legal h3{line-height:1.15}
+ #legal>.tag{margin-bottom:12px}
+ #legal>small{margin:20px 0 0}
+ #balconies .spec:last-of-type{margin-bottom:18px}
+ #faq details:last-child{padding-bottom:0}
+ #map .plan span{font-size:13px}
+ #project .rest>p:first-child{margin-bottom:18px}
+ #club figcaption,#build figcaption{font-size:14px}
+ #build .rest>p:last-child{margin:18px 0 0}
+ #expert .rest>.row{margin-top:20px}
+ #catalog .bar{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.65fr)}
+}
 </style><meta property="og:image" content="https://daniilterekh-prog.github.io/barnes-sites/site/babacan-meridian/assets/0.webp"></head><body><script>(function meridian(d,preview){
 'use strict'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2}),a='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>',params=new URLSearchParams(location.search),offer=Object.hasOwn(d.offers,params.get('offer'))?params.get('offer'):'default',title=d.offers[offer]||d.hero
@@ -247,7 +270,11 @@ document.addEventListener('click',e=>{
 })
 function maintain(msg){return '<textarea readonly rows="6">'+esc(msg)+'</textarea>'}
 const phoneView=matchMedia('(max-width:850px)')
-const sectionNames={area:'Бешикташ и окрестности',club:'Фитнес, SPA и сервис',duplex:'Дуплексы',balconies:'Балконы и кладовые',legal:'Гражданство и ВНЖ',pay:'Рассчитать рассрочку',home:'Отделка и умный дом',invest:'Аренда и расходы',map:'Карта и транспорт',build:'Застройщик и ход работ',faq:'Вопросы и ответы',other:'Другие проекты Стамбула'}
+const sectionNames={pay:'Рассчитать рассрочку',invest:'Аренда и расходы',other:'Другие проекты Стамбула'}
+const numberedLabels=all('main section .tag').filter(t=>/^\d+ \/ /.test(t.textContent)).map(t=>[t,t.textContent])
+function syncLabels(){for(const [el,label] of numberedLabels)el.textContent=phoneView.matches?label.split(' / ')[1]:label}
+syncLabels()
+phoneView.addEventListener('change',syncLabels)
 const folds=[]
 for(const [id,title] of Object.entries(sectionNames)){
  let section=$('#'+id),button=document.createElement('button')
