@@ -260,6 +260,108 @@ header #menu{order:6;border:1px solid #ddd;border-radius:40px;padding:10px 15px;
  .hero .row .btn{font-size:15px}
  #project h2{text-wrap:balance}
 }
+
+#catalog,#pay{scroll-margin-top:0}
+#catalog h2{max-width:none}
+#catalog .bar,#pay .bar{gap:18px;margin:32px 0}
+#catalog .bar button,#pay .bar button{font-size:15px;min-height:44px;padding:10px 19px;text-align:center;border-radius:30px}
+#catalog>.bar .active,#pay>.bar .active{color:white;background:#75182a}
+#catalog>details{border:0;border-bottom:var(--line);padding:16px 0}
+#catalog #dimensions{padding-top:0;border:0}
+#dimensions summary{display:none}
+.rangeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:end}
+.rangeGrid fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rangeGrid legend{font-size:14px;color:#666;padding:0}
+#catalog input[type=number],#catalog select,#pay input,#pay select{height:50px;border-radius:3px;border-color:#cecece}
+.traits{display:flex;flex-wrap:wrap;gap:12px 24px;padding-top:18px}
+.traits label{cursor:pointer;color:#292929;display:flex;align-items:center;gap:8px;font-size:15px}
+.traits input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#75182a}
+#catalog [data-reset],.cardActions div button,#comparison button,#sample{font-size:15px;text-decoration:underline;text-underline-offset:5px}
+#catalog [data-reset]{margin:22px 0 24px;min-height:36px}
+#matches{margin-bottom:20px}
+#cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+#cards .card{border:var(--line);padding:20px;display:flex;flex-direction:column;min-width:0;margin:0}
+#cards h3{margin:18px 0;font-size:clamp(23px,2.1vw,32px);line-height:1.13}
+#cards .card p{margin:0 0 12px;font-size:15px}
+#cards .card p+p{color:#626262}
+#cards details{font-size:15px;padding:10px 0 6px;border:none}
+#cards details img{height:auto;aspect-ratio:1.55;object-fit:cover;margin-top:12px}
+#cards .card .cardActions{margin-top:auto}
+.cardActions .btn,#quote .btn{width:100%;justify-content:center;gap:10px;padding-inline:10px}
+.cardActions>div{display:flex;justify-content:space-between;margin-top:10px;gap:10px;flex-wrap:wrap}
+.cardActions div button{min-height:39px}
+.cardActions [aria-pressed=true],#sample{color:#75182a}
+#comparison button{margin:14px 0}
+.drawing,.roof{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:clamp(195px,16vw,256px);flex-direction:column;gap:10px}
+#cards .roof img,#pay .roof img{width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.drawing i{position:absolute;bottom:2px;right:4px;width:42px;height:42px;display:grid;place-items:center;font-style:normal;border-radius:50%;background:white;box-shadow:0 3px 16px #2221}
+.cut{width:100%;max-width:100%;display:block;position:relative;overflow:hidden;height:100%;container-type:size}
+.cut img{position:absolute;display:block;top:50%;left:50%;max-width:none;height:auto}
+.cut0 img{width:min(310cqw,188cqh);transform:translate(-63%,-40%);clip-path:polygon(47.6% 76.8%,47.6% 26%,48.3% 22%,50% 18%,52.3% 15%,77% 3%,77% 10.4%,78.3% 10.4%,78.3% 15%,77.7% 15%,77.7% 56%,76% 56%,76% 77%)}
+.cut1 img{width:min(181cqw,194cqh);transform:translate(-65.3%,-42.6%);clip-path:polygon(38.4% 55%,38.4% 42%,38.7% 42%,38.7% 33%,69% 12.5%,75% 9%,81% 7%,85% 7.5%,89% 10%,91.6% 15%,92.5% 23%,92% 34%,90.5% 46%,89% 57.6%,60.5% 57.6%,60.5% 69%,47.6% 69%,47.6% 77%,41.7% 77%,41.7% 78.6%,39% 78.6%,39% 55%)}
+#pay .payHead,.purchase{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:6%}
+#pay .payHead h2,#pay .payHead p{margin:0}
+#pay .payHead h2{max-width:660px}
+#pay .payHead p{max-width:460px}
+#pay .summaryBox{min-width:0;align-self:start;position:sticky;top:90px}
+#previewPlan .drawing{height:clamp(235px,24vw,350px);padding-top:16px}
+#previewPlan .drawing>span:last-child{font-size:14px;color:#75182a;flex:none}
+#previewPlan .roof{margin-top:15px}
+#terms{margin:20px 0}
+.amount{display:grid;grid-template-columns:1.65fr 1fr;gap:14px;align-items:end}
+#instalments .amount{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}
+#pay .controls label{display:block;min-width:0}
+#pay #result{padding:42px 0 0;margin:0}
+#result .spec{padding:17px 0;align-items:baseline}
+#result .spec b{font-size:inherit;line-height:1.35;letter-spacing:normal;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+#result .grand .spec{font-size:clamp(20px,1.55vw,26px)}
+#result details{border-top:none}
+#result details .spec{font-size:15px;padding:9px 0}
+#pay small{line-height:1.5;margin:12px 0 20px}
+#sample{font-size:inherit;text-underline-offset:3px}
+#pay #exampleNote{margin:8px 0 15px}
+#quote{max-width:430px}
+#pay .bar .active{font-weight:500}
+@media(min-width:851px) and (max-width:1100px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rangeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px){
+ #catalog,#pay{padding:40px 0}
+ #catalog .bar,#pay .bar{gap:8px;margin:24px 0 10px}
+ #catalog .bar button,#pay .bar button{padding:9px 5px;font-size:14px}
+ #catalog #dimensions{border-bottom:var(--line);padding:15px 0}
+ #dimensions summary{display:block}
+ .rangeGrid{grid-template-columns:1fr;gap:14px;padding-top:16px}
+ #catalog [data-reset]{margin:10px 0 16px}
+ #matches{font-size:15px;margin-bottom:16px}
+ #cards{grid-template-columns:minmax(0,1fr)}
+ #cards .card{padding:16px}
+ #cards h3{font-size:23px;margin:16px 0}
+ #cards .drawing,#cards .roof{height:clamp(165px,46vw,230px)}
+ #cards .drawing i{width:39px;height:39px}
+ #cards details{padding:8px 0 0}
+ #pay .payHead,.purchase{grid-template-columns:minmax(0,1fr);gap:0}
+ #pay .tag{margin-bottom:12px}
+ #pay .payHead p{margin-top:18px}
+ #pay .bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:20px}
+ #pay .summaryBox{position:static}
+ #previewPlan .drawing{height:clamp(205px,54vw,250px)}
+ #pay #result{padding-top:18px}
+ #result .spec{padding:14px 0;font-size:15px}
+ #result .grand .spec{font-size:19px}
+ #pay #quote{max-width:none}
+ #pay .amount{gap:10px}
+ #pay details{padding:14px 0}
+ #comparison .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #comparison .grid article{margin-top:0}
+ #comparison .spec{flex-direction:column;gap:3px;font-size:14px}
+}
+@media(max-width:355px){#pay .amount{grid-template-columns:1fr}#cards .btn,.cardActions div button{font-size:14px}#catalog .bar{gap:5px}}
+
+#catalog,#pay{scroll-margin-top:-66px}
+#catalog h2{max-width:100%;text-wrap:balance}
+@media(max-width:850px){#catalog,#pay{scroll-margin-top:-30px}#catalog .bar{margin-bottom:5px}}
 </style><meta property="og:image" content="https://daniilterekh-prog.github.io/barnes-sites/site/babacan-meridian/assets/0.webp"></head><body><script>(function meridian(d,preview){
 'use strict'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2}),a='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>',params=new URLSearchParams(location.search),offer=Object.hasOwn(d.offers,params.get('offer'))?params.get('offer'):'default',title=d.offers[offer]||d.hero
@@ -274,18 +376,33 @@ function gallery(frames,fast=false){let id=albums.push(frames)-1;return '<figure
 const pair=(id,k,h,body,media,rev=false)=>'<section id="'+id+'" class="pair '+(rev?'reverse':'')+'"><div class="copy">'+tag(k)+'<h2>'+h+'</h2><div class="rest">'+body+'</div></div>'+media+'</section>'
 const logo='<a class="logo" href="#top" aria-label="BARN Estate"></a>',channels='<div class="row"><button data-channel="telegram">Telegram ↗</button><button data-channel="whatsapp">WhatsApp ↗</button><button data-channel="phone">+7 495 068-61-89</button></div>'
 const planBtn=(i,t)=>'<button class="plan" data-zoom="'+i+'">'+img(i,t)+'<span>Увеличить ＋</span></button>'
+const ranges=[['net','Нетто с балконом, м²'],['inside','Внутри, м²'],['balcony','Балкон, м²']]
+const rangeHTML=ranges.map(([id,label])=>'<fieldset><legend>'+label+'</legend>'+['от','до'].map((hint,k)=>'<input type="number" step="any" min="0" inputmode="decimal" id="'+id+(k?'Max':'')+'" aria-label="'+label+' '+hint+'" placeholder="'+hint+'">').join('')+'</fieldset>').join('')
+const areaText=n=>n.toLocaleString('ru-RU',{minimumFractionDigits:2})+' м²'
+const unitNames=plans.map(x=>x.type+' · '+areaText(x.net)+' · '+x.name).concat('Дуплекс · верхние этажи')
+const diagram=(i,calc=false)=>'<button class="drawing" data-zoom="'+plans[i].plan+'" aria-label="Увеличить планировку '+types[i]+'"><span class="cut cut'+i+'">'+img(plans[i].plan,'План '+types[i])+'</span>'+(calc?'<span>Увеличить планировку ↗</span>':'<i>＋</i>')+'</button>'
+const catalogSection='<section id="catalog"><h2>Выберите свою квартиру в Babacan Meridian</h2>'+tabs('filter',['Все',...types])+
+'<details id="dimensions"><summary>Площадь и сортировка</summary><div class="rangeGrid">'+rangeHTML+sel('sort','Сортировка',['По умолчанию','Площадь ↑','Площадь ↓','Балкон ↑','Балкон ↓','Внутренняя площадь ↑','Внутренняя площадь ↓'])+'</div></details>'+
+details('Особенности квартиры','<div class="traits">'+['Балкон от 19,5 м²','Кладовая от 4 м²','Две спальни','Два уровня'].map((t,i)=>'<label><input type="checkbox" value="'+i+'"> '+t+'</label>').join('')+'</div>')+
+'<button data-reset>Сбросить фильтры</button><div id="matches" aria-live="polite"></div><div class="grid" id="cards"></div><div id="comparison"></div></section>'
+const paySection='<section id="pay">'+tag('05 / Калькулятор')+'<div class="payHead"><h2>Выберите удобный способ покупки</h2><p>Сравните, сколько понадобится при оформлении сделки и сколько останется к концу срока.</p></div>'+
+tabs('mode',['Полная оплата','Рассрочка'])+'<div class="purchase"><div class="controls">'+sel('unit','Квартира',unitNames)+'<div id="previewPlan"></div><p id="terms"></p>'+
+'<div class="amount">'+num('price','Стоимость квартиры',450000)+sel('currency','Валюта',['USD','EUR','TRY','RUB'])+'</div><small id="exampleNote"></small>'+
+'<div id="instalments">'+sel('frequency','Периодичность',['Каждый месяц','Раз в квартал'])+'<div class="amount">'+num('down','Первый взнос, %',35,100)+num('months','Срок, мес.',24,24)+'</div>'+
+details('Дополнительные условия','<div class="fields">'+num('markup','Наценка за рассрочку',0)+num('last','Остаток к концу срока',0)+'</div><small>Обе суммы укажите в валюте расчёта.</small>')+'</div>'+
+details('Расходы на покупку','<p>Укажите суммы сверх цены договора в валюте расчёта.</p><div class="fields" id="costs">'+['НДС','Регистрация TAPU','Оценка','Переводы','Нотариус','Страхование','Подключение услуг','Юрист','Мебель'].map((x,i)=>num('fee'+i,x)).join('')+'</div>')+
+'</div><div class="summaryBox"><output id="result" aria-live="polite"></output><small>Предварительный расчёт. Цена при рассрочке может отличаться от цены при полной оплате. Условия и даты платежей согласуются с застройщиком.</small><div id="quote"></div></div></div></section>'
+
 document.body.innerHTML='<header>'+logo+'<nav><a href="#project">Проект</a><a href="#catalog">Планировки</a><a href="#pay">Оплата</a><a href="#map">Район</a><a href="#faq">Вопросы</a><button class="navCatalog" data-lead="">Скачать каталог</button></nav><button id="menu" aria-expanded="false">Меню</button><button class="tel" data-channel="phone">+7 495 068-61-89</button><div class="social"><button aria-label="Telegram" data-channel="telegram"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21.7 3.4 18.4 20c-.2 1.1-.9 1.4-1.8.8L10 16l-3.1 3-.1-5.3L18.6 6 5.2 12.4 1.8 11c-1-.4-1-1 .2-1.5l18-7c1.1-.4 1.9-.2 1.7.9Z"/></svg></button><button aria-label="WhatsApp" data-channel="whatsapp"><svg viewBox="0 0 24 24"><path d="M4 17a9.5 9.5 0 1 1 3 3l-5 1Z"/><path fill="currentColor" stroke="none" d="M7 6q1-1 2 0l1 3-1 1q1 3 5 5l1-2 3 1q1 3-2 4-6-1-10-8-1-3 1-4Z"/></svg></button></div>'+cta('Скачать каталог')+'</header><main id="top">'+
 '<section class="hero"><div class="copy">'+tag('Babacan Meridian · Стамбул · Бешикташ')+'<h1>'+esc(title).replaceAll(' в ',' в&nbsp;').replaceAll(' с ', ' с&nbsp;').replaceAll(' до 2 лет',' до&nbsp;2&nbsp;лет')+'</h1><div class="rest"><strong>Первоначальный взнос — 35%</strong><div class="row">'+cta(action)+'<a href="#'+target+'">'+(target==='catalog'?'Выбрать квартиру':'Подробнее')+'</a></div></div></div>'+gallery([[hero,'Babacan Meridian'],[28,'Вечерний фасад'],[7,'Вход в дом'],[8,'Лобби'],[16,'Интерьер']].filter(([i],j)=>!j||i!==hero),true)+'</section>'+
 '<section class="facts"><div><b>35%</b>Первый взнос</div><div><b>До 24 месяцев</b>Рассрочка</div><div><b>1+1 и 2+1</b>Форматы квартир</div><div><b>Июнь 2027</b>Плановая сдача</div></section>'+
 pair('project','01 / Проект','Babacan Meridian в Гайреттепе','<p>В Гайреттепе, между деловыми кварталами и Босфором, Babacan Holding строит один десятиэтажный дом. Внизу предусмотрены коммерческие помещения, а верхние этажи займут двухуровневые квартиры.</p>'+spec('Участок','1 092 м²')+spec('Коммерческие помещения','8')+spec('Архитектура','Tago Mimarlık')+'<h3>Рассрочка от застройщика</h3><p>Один из вариантов в долларах США — внести 35% и распределить остаток на срок до двух лет. Даты, цену и возможную наценку согласуют для выбранной квартиры.</p><a class="line" href="#pay">Рассчитать платёж '+a+'</a>',gallery([[1,'Гайреттепе · дневной фасад'],[2,'Угловой фасад']]),true)+
 pair('area','02 / Бешикташ','Между Левентом и Босфором','<p>Утром можно выпить кофе на балконе и доехать до офиса в Левенте всего одну остановку от Gayrettepe. После работы — заглянуть в магазины Нишанташи или на спектакль в Zorlu PSM.</p><p>Для выходного оставьте тенистые дорожки парка Йылдыз, рыбные рестораны Бешикташа и прогулку вдоль пролива.</p>'+cta('Получить карту района'),gallery([[10,'Европейская сторона Стамбула']]))+
 pair('club','03 / Архитектура и инфраструктура','Фитнес, пилатес и SPA в своём доме','<p>Линии балконов огибают углы здания. Под широким козырьком у входа — остеклённое лобби со стойкой консьержа.</p>'+details('Спорт и восстановление','<p>В проекте предусмотрены фитнес-зал и комната для пилатеса. После тренировки можно будет выбрать сухой жар сауны или влажный воздух парной.</p>')+details('Сервис и паркинг','<p>Предусмотрены круглосуточная охрана, консьерж и крытый паркинг. Закрепление места за квартирой уточняется.</p>')+'<p>В галерее — визуализации застройщика.</p>'+cta('Получить описание инфраструктуры'),gallery([[12,'Фитнес-зал'],[13,'Студия пилатеса'],[30,'Зона отдыха SPA'],[6,'Стойка консьержа'],[9,'Лифтовой холл']]),true)+
-'<section id="formats">'+tag('04 / Пространство')+'<h2>Какой формат вам подходит?</h2>'+tabs('types',types)+'<div class="grid" id="format"></div></section>'+
-'<section id="catalog"><h2>Планировки квартир</h2><p>Балкон входит в площадь нетто. Кладовая указана отдельно.</p>'+tabs('filter',['Все',...types])+'<div class="fields">'+sel('sort','Сортировка',['По площади','По размеру балкона','По внутренней площади'])+sel('measure','Показать',['Сначала меньшие','Сначала большие'])+'</div>'+details('Площадь и балкон','<div class="fields">'+num('net','Нетто от, м²')+num('inside','Внутри от, м²')+num('balcony','Балкон от, м²')+'</div>')+'<div class="grid" id="cards"></div><div id="comparison"></div></section>'+
-pair('duplex','05 / Верхние этажи','Двухуровневые квартиры в Бешикташе','<p>На двух уровнях проще разделить общую и приватную части квартиры. Если часто принимаете гостей, проверьте, где проходит лестница и можно ли попасть в гостиную, минуя спальни.</p><p>На изображении — фасад здания. Состав комнат, выход на террасу и высоту под скатами крыши нужно сверить с планами конкретного дуплекса.</p>'+cta('Получить планировки дуплексов',2),gallery([[11,'Верхние этажи · визуализация']]))+
-pair('balconies','06 / Балконы','Ещё 19 м² на открытом воздухе','<p>У квартиры с одной спальней балкон даже немного больше, чем у семейной. Здесь можно поставить стол для завтрака и кресла. Для расстановки мебели учитывайте глубину вдоль изогнутого края.</p>'+spec('1+1 · тип 2','19,77 м²')+spec('2+1 · тип B','19,03 м²')+'<p>Размеры относятся только к этим двум планировкам.</p>'+cta('Подобрать квартиру с балконом'),gallery([[5,'Огибающие фасад балконы']]),true)+
-'<section id="legal">'+tag('07 / Покупка иностранцем')+'<h2>Гражданство и ВНЖ Турции</h2><div class="grid"><article id="citizen"><h3>Гражданство · от 400 000 $</h3><p>Для инвестиционной программы важны документально подтверждённая стоимость, история объекта и порядок оплаты. На продажу оформляют ограничение на три года.</p>'+details('Что проверить до аванса','<p>Проверить продавца, титул, обременения, оценку и допустимость сделки. Согласовать с юристом банковские документы и зачёт платежей в рассрочку. Оформить ограничение и подтверждение соответствия инвестиции, затем подготовить документы для подачи.</p>')+'<p>Даже при достаточном бюджете требуется проверка конкретной квартиры.</p>'+sel('legalBudget','Бюджет для подбора',['Выберите диапазон',...d.quiz[2].slice(1,6)])+'<small id="eligible">Запросите список доступных объектов.</small>'+cta('Подобрать квартиру под гражданство')+'</article><article id="residence"><h3>ВНЖ · от 200 000 $</h3><p>Для ВНЖ собственника требуется жильё для фактического проживания. На дату приобретения его стоимость должна составлять не менее эквивалента порога в лирах.</p>'+details('Порядок оформления','<p>До сделки проверьте статус жилья и адрес в миграционной службе. После регистрации собственности подготовьте TAPU, подтверждение стоимости, страховку и личные документы. Заполните заявление e-İkamet, пройдите приём и уточните порядок регистрации адреса.</p>')+'<p>Регистрация в строящемся доме пока не подтверждена.</p>'+cta('Проверить условия оформления ВНЖ')+'</article></div><small>Покупка сама по себе не гарантирует статус. Решение принимают государственные органы Турции.</small></section>'+
-'<section id="pay">'+tag('08 / Способы покупки')+'<h2>Полная оплата или рассрочка</h2><p>Сравните два способа оплаты при одинаковой базовой цене. Для индивидуального графика запросите у застройщика даты и суммы. Значения ниже — пример без привязки к лоту.</p><div class="grid"><div><div class="fields">'+sel('unit','Планировка',['Пример',...types])+sel('currency','Валюта договора',['USD','EUR','TRY','RUB'])+num('price','Цена при полной оплате',450000)+sel('mode','Способ оплаты',['Рассрочка','Полная оплата'])+num('down','Первый взнос, %',35,100)+num('months','Месяцев',24,24)+num('markup','Наценка, сумма',0)+num('last','Остаток после графика',0)+'</div><small>Введите сумму в выбранной валюте. При смене валюты суммы сбрасываются. Автоматической конвертации нет.</small>'+details('Расходы на покупку','<p>Заполните только вашу долю расходов сверх цены договора.</p><div class="fields" id="costs">'+['НДС','Регистрация TAPU','Оценка','Переводы','Нотариус','Страхование','Подключение услуг','Юрист','Мебель'].map((x,i)=>num('fee'+i,x)).join('')+'</div>')+'</div><div><output id="result"></output>'+cta('Получить индивидуальный график платежей')+'</div></div></section>'+
+catalogSection+paySection+
+pair('duplex','06 / Верхние этажи','Двухуровневые квартиры в Бешикташе','<p>На двух уровнях проще разделить общую и приватную части квартиры. Если часто принимаете гостей, проверьте, где проходит лестница и можно ли попасть в гостиную, минуя спальни.</p><p>На изображении — фасад здания. Состав комнат, выход на террасу и высоту под скатами крыши нужно сверить с планами конкретного дуплекса.</p>'+cta('Получить планировки дуплексов',2),gallery([[11,'Верхние этажи · визуализация']]))+
+pair('balconies','07 / Балконы','Ещё 19 м² на открытом воздухе','<p>У квартиры с одной спальней балкон даже немного больше, чем у семейной. Здесь можно поставить стол для завтрака и кресла. Для расстановки мебели учитывайте глубину вдоль изогнутого края.</p>'+spec('1+1 · тип 2','19,77 м²')+spec('2+1 · тип B','19,03 м²')+'<p>Размеры относятся только к этим двум планировкам.</p>'+cta('Подобрать квартиру с балконом'),gallery([[5,'Огибающие фасад балконы']]),true)+
+'<section id="legal">'+tag('08 / Покупка иностранцем')+'<h2>Гражданство и ВНЖ Турции</h2><div class="grid"><article id="citizen"><h3>Гражданство · от 400 000 $</h3><p>Для инвестиционной программы важны документально подтверждённая стоимость, история объекта и порядок оплаты. На продажу оформляют ограничение на три года.</p>'+details('Что проверить до аванса','<p>Проверить продавца, титул, обременения, оценку и допустимость сделки. Согласовать с юристом банковские документы и зачёт платежей в рассрочку. Оформить ограничение и подтверждение соответствия инвестиции, затем подготовить документы для подачи.</p>')+'<p>Даже при достаточном бюджете требуется проверка конкретной квартиры.</p>'+sel('legalBudget','Бюджет для подбора',['Выберите диапазон',...d.quiz[2].slice(1,6)])+'<small id="eligible">Запросите список доступных объектов.</small>'+cta('Подобрать квартиру под гражданство')+'</article><article id="residence"><h3>ВНЖ · от 200 000 $</h3><p>Для ВНЖ собственника требуется жильё для фактического проживания. На дату приобретения его стоимость должна составлять не менее эквивалента порога в лирах.</p>'+details('Порядок оформления','<p>До сделки проверьте статус жилья и адрес в миграционной службе. После регистрации собственности подготовьте TAPU, подтверждение стоимости, страховку и личные документы. Заполните заявление e-İkamet, пройдите приём и уточните порядок регистрации адреса.</p>')+'<p>Регистрация в строящемся доме пока не подтверждена.</p>'+cta('Проверить условия оформления ВНЖ')+'</article></div><small>Покупка сама по себе не гарантирует статус. Решение принимают государственные органы Турции.</small></section>'+
 pair('home','09 / Интерьеры','Отделка и умный дом','<p>В визуализациях светлое дерево сочетается с камнем и тёмными рамами. Посмотрите, как дневной свет проходит от балкона к кухне.</p><p>Застройщик заявляет умный дом и центральное отопление через тёплые полы. До покупки запросите список устройств, возможности регулировки по комнатам и стоимость обслуживания.</p><small>Мебель и техника на рендерах показаны для примера. Состав поставки определяет спецификация.</small>'+cta('Получить комплектацию'),gallery([[29,'Спальня'],[15,'Кухня'],[14,'Гостиная'],[16,'Обеденная зона']]),true)+
 '<section id="invest">'+tag('10 / Инвестиции')+'<h2>Сколько останется после расходов</h2><div class="grid"><article><p>Для долгосрочной аренды ориентируйтесь на тех, кто работает в Левенте и Маслаке. Сравнивайте квартиры с похожей отделкой, парковкой и внутренней площадью.</p>'+details('Краткосрочная аренда','<p>Для туристической аренды до 100 дней включительно требуется разрешение. Застройщик упоминает его, но применимость к выбранной квартире и новому собственнику документально не подтверждена.</p>')+details('Поездки и перепродажа','<p>Исключите месяцы собственного проживания из расчёта аренды. Перед продажей проверьте ограничения, налоги и цены конкурирующих квартир. Рост стоимости не гарантирован.</p>')+'<h3>Полный бюджет покупки</h3><p>Добавьте разовые затраты в разделе оплаты. Ежегодно учитывайте aidat, коммунальные услуги, страховку, ремонт и налоги.</p><a class="line" href="#pay">К расходам на покупку '+a+'</a><div class="wide">'+cta('Получить расчёт всех расходов')+'</div></article><article><small id="basis"></small><div class="fields">'+num('rent','Аренда за месяц')+num('occupied','Месяцев с арендой',11,12)+num('year','Расходы за год с налогами')+num('agent','Управление, %',0,100)+'</div><output id="yield"></output>'+cta('Рассчитать арендный доход')+'</article></div></section>'+
 pair('map','11 / Окружение','Две линии метро в Гайреттепе','<p>По M2 — в Левент, по M11 — в аэропорт Стамбула без пересадок. Для просмотра ориентируйтесь на отель Sürmeli на улице Prof. Dr. Bülent Tarcan.</p>'+tabs('places',Object.keys(d.location))+'<p class="tabs" id="route"></p>'+cta('Получить карту района'),'<div>'+planBtn(31,'Схема района из каталога Babacan Meridian')+'<small>Схема застройщика. Расстояния ориентировочные.</small></div>')+
@@ -322,38 +439,82 @@ $('#legalBudget').onchange=e=>{
  $('#eligible').textContent=!n?'Запросите список доступных объектов.':n===1?'Бюджет ниже порога программы. Можно рассмотреть покупку для проживания.':'Бюджет достигает порога. Без прайса с номерами квартир нельзя подтвердить подбор по цене. Запросите проверку свободных лотов.'
  event('filter_apply',{legalBudget:e.target.value})
 }
-new IntersectionObserver(es=>$('.sticky').style.visibility=es[0].isIntersecting?'hidden':'visible').observe($('.hero'))
+const covered=new Set()
+const stickyWatch=new IntersectionObserver(entries=>{
+ for(const e of entries)e.isIntersecting?covered.add(e.target):covered.delete(e.target)
+ $('.sticky').style.visibility=covered.size?'hidden':'visible'
+})
+all('.hero,#catalog,#pay').forEach(el=>stickyWatch.observe(el))
 
 const val=id=>Math.min(+$('#'+id).max||1e10,Math.max(0,+$('#'+id).value||0))
+const viewWidth=matchMedia('(max-width:850px)')
+const filterPanel=$('#dimensions')
+function fitFilters(){filterPanel.open=!viewWidth.matches}
+fitFilters();viewWidth.addEventListener('change',fitFilters)
 function cards(){
- let key=['net','balcony','inside'][$('#sort').selectedIndex],fields=['net','inside','balcony']
- let list=[0,1,2].filter(i=>(!filter||filter===i+1)&&fields.every(k=>!val(k)||plans[i]?.[k]>=val(k))).sort((i,j)=>i===2?1:j===2?-1:(plans[i][key]-plans[j][key])*($('#measure').selectedIndex?-1:1))
- $('#cards').innerHTML=list.map(i=>'<article class="card">'+(i===2?'<a href="#duplex">'+img(2,'Дуплексы · фасад')+'</a>':planBtn(plans[i].plan,'План '+types[i]))+'<h3>'+types[i]+' · '+(plans[i]?.name||'верхние этажи')+'</h3>'+info(i)+(i===2?'':details('Интерьер и комнаты',img(plans[i].photo,'Визуализация интерьера проекта')+'<p>'+(i?'Спальни 12,90 и 8,11 м². Гостиная с кухней 21,29 м².':'Спальня 12,74 м². Гостиная с кухней 20,45 м².')+'</p>'))+'<p>Цена и наличие по запросу</p><div class="row">'+cta('Получить условия покупки',i)+'<button class="line" data-compare="'+i+'">'+(selected.has(i)?'Убрать':'Сравнить')+'</button></div></article>').join('')||'<p>Нет схем с такими параметрами. <button data-reset>Сбросить фильтры</button></p>'
+ const sort=$('#sort').selectedIndex,key=['net','inside','balcony'],checks=all('.traits input:checked').map(el=>+el.value)
+ const accepted=i=>[plans[i]?.balcony>=19.5,plans[i]?.store>=4,i===1,i===2]
+ let list=[0,1,2].filter(i=>(!filter||filter===i+1)&&checks.every(k=>accepted(i)[k])&&key.every(k=>{
+ const lo=$('#'+k),hi=$('#'+k+'Max')
+ return lo.validity.valid&&hi.validity.valid&&(!lo.value||plans[i]?.[k]>=+lo.value)&&(!hi.value||plans[i]?.[k]<=+hi.value)
+ }))
+ if(sort){const field=['net','balcony','inside'][Math.floor((sort-1)/2)];list.sort((i,j)=>i===2?1:j===2?-1:(plans[i][field]-plans[j][field])*(sort%2?1:-1))}
+ $('#matches').textContent=list.length?'Форматов — '+list.length+' · Планировок — '+list.filter(i=>i<2).length:'Нет вариантов с такими параметрами. Измените фильтры.'
+ $('#cards').innerHTML=list.map(i=>{
+ let x=plans[i]
+ let heading=x?x.type+' · '+areaText(x.net):'Дуплекс'
+ let body=x?diagram(i)+'<h3>'+heading+'</h3><p>'+x.name+' · '+(i?'Две спальни':'Одна спальня')+'</p><p>Внутри '+areaText(x.inside)+' · Балкон '+areaText(x.balcony)+'</p>'+details('Площади и интерьер',info(i)+img(x.photo,'Визуализация интерьера проекта')+'<small>'+(i?'Спальни 12,90 и 8,11 м². Гостиная с кухней 21,29 м².':'Спальня 12,74 м². Гостиная с кухней 20,45 м².')+' Балкон входит в нетто.</small>'):
+ '<a href="#duplex" class="roof">'+img(2,'Верхние этажи Babacan Meridian')+'</a><h3>Дуплекс</h3><p>Два уровня · Верхние этажи</p><p>Запросите планы обоих уровней и площадь выбранной квартиры.</p><a href="#duplex">Подробнее о дуплексах ↗</a>'
+ return '<article class="card">'+body+'<div class="cardActions"><h3>Цена по запросу</h3>'+cta('Получить условия покупки',i)+'<div><button data-compare="'+i+'" aria-pressed="'+selected.has(i)+'">'+(selected.has(i)?'Убрать':'Сравнить')+'</button><button data-pay="'+i+'">Рассчитать ↗</button></div></div></article>'
+ }).join('')
  $('#comparison').innerHTML=selected.size?'<h3>Сравнение · '+selected.size+'</h3><div class="grid '+(selected.size===3?'three':'')+'">'+[...selected].map(i=>'<article>'+types[i]+info(i)+'<button data-compare="'+i+'">Убрать ×</button></article>').join('')+'</div>':''
 }
-const choose=bind('filter',(i,u)=>{filter=i;cards();if(u&&i)event(i===3?'view_duplex':'view_apartment',{type:types[i-1]});if(u)event('filter_apply',{filter:i})},['family','duplex'].includes(offer)||matchMedia('(max-width:850px)').matches?focusType+1:0)
-bind('types',(i,u)=>{
- focusType=i;let x=plans[i]
- $('#format').innerHTML='<div>'+img(x?.photo??2,i===2?'Фасад дома':'Пример интерьера проекта')+'<small>'+(i===2?'Фасад со стороны улицы':'Интерьер проекта · иллюстрация отделки')+'</small></div><article><h3>'+['1+1 · для одного или пары','2+1 · для семьи','Дуплекс · на двух уровнях'][i]+'</h3><p>'+['Гостиная с кухней занимает 20,45 м². В отдельной спальне — 12,74 м².','В спальнях 12,90 и 8,11 м². Меньшая подойдёт для детской или кабинета.','Запросите планы уровней. Сверьте площадь лестницы и высоту потолков.'][i]+'</p>'+(x?planBtn(x.plan,'Схема '+x.type):'<a class="line" href="#duplex">О дуплексах ↓</a>')+'<div class="wide">'+cta(i===2?'Запросить план дуплекса':'Получить квартиры '+x.type,i)+'</div></article>'
- if(u){choose(i+1);event(i===2?'view_duplex':'view_apartment',{type:types[i]})}
-},focusType)
+const choose=bind('filter',(i,u)=>{filter=i;cards();if(u&&i)event(i===3?'view_duplex':'view_apartment',{type:types[i-1]});if(u)event('filter_apply',{filter:i})},['family','duplex'].includes(offer)?focusType+1:0)
 $('#catalog').oninput=()=>{cards();event('filter_apply')}
-let budget=0,calc={}
+let budget=0,calc={},cash=false,demo=true
+const unit=$('#unit'),priceInput=$('#price')
+unit.selectedIndex=focusType
+function setUnit(clear=true){
+ const i=unit.selectedIndex
+ $('#previewPlan').innerHTML=i<2?diagram(i,true):'<a class="roof" href="#duplex">'+img(11,'Фасад · верхние этажи')+'</a><small>План дуплекса предоставляется по запросу.</small>'
+ if(clear){
+ demo=false;priceInput.value='';all('#last,#markup,#costs input').forEach(el=>el.value='')
+ }
+ priceInput.placeholder='Введите цену'
+ calculate()
+}
 function calculate(){
- let cash=$('#mode').selectedIndex,price=val('price'),term=cash?0:val('months'),markup=cash?0:val('markup'),total=price+markup,first=cash?total:Math.round(total*val('down'))/100,end=cash?0:val('last'),balance=total-first-end,currency=$('#currency').value,fees=all('#costs input').reduce((s,x)=>s+val(x.id),0),money=n=>fmt(n)+' '+currency
- for(let k of ['months','markup','last','down'])$('#'+k).disabled=!!cash
- let ok=price>0&&balance>=0&&(cash||term>0&&Number.isInteger(term))&&all('#pay input').every(x=>x.checkValidity())
- let pay=term?Math.floor(balance*100/term)/100:0
- budget=ok?total+fees:0;calc=ok?{price,currency,term,first,fees,total,end,pay,markup,type:$('#unit').value}:{currency}
- $('#result').innerHTML=ok?'<small>'+(cash?'Оплата сразу':'Ежемесячный платёж · пример')+'</small><b>'+money(cash?price:pay)+'</b>'+spec('Стоимость по договору',money(total))+spec('Первый платёж',money(first))+spec('Остаток',money(total-first))+spec('Регулярных платежей',term)+spec('Финальный остаток',money(end))+spec('Разница с полной оплатой',money(markup))+spec('Введённые расходы',money(fees))+spec('Всего с расходами',money(budget))+(term?details('Все платежи по месяцам',Array.from({length:term},(_,i)=>spec('Месяц '+(i+1),money(i===term-1?balance-i*pay:pay))).join('')):''):'Введите цену и проверьте график. Срок — от 1 до 24 целых месяцев. Остаток не может превышать сумму после взноса.'
+ const currency=$('#currency').value,price=val('price'),term=cash?0:val('months'),period=$('#frequency').selectedIndex?3:1
+ const cents=v=>Math.round(v*100),money=n=>n.toLocaleString('ru-RU',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})+' '+currency
+ const markup=cash?0:val('markup'),total=cents(price)+cents(markup),first=cash?total:Math.round(total*val('down')/100),end=cash?0:cents(val('last')),balance=total-first-end
+ const fees=all('#costs input').reduce((s,x)=>s+cents(val(x.id)),0)
+ const count=cash?0:Math.ceil(term/period),regular=count?Math.floor(balance/count):0,finalRegular=count?balance-regular*(count-1):0
+ $('#instalments').hidden=cash
+ $('#terms').textContent=cash?'Оплата всей стоимости одним платежом.':'Пример застройщика — первый взнос 35% и срок до 24 месяцев. Настройте свой график ниже.'
+ $('#exampleNote').innerHTML=demo?'450 000 USD — пример расчёта, а не цена этой квартиры. Введите сумму из своего предложения.':'Введите сумму в валюте договора. '+(currency==='USD'?'<button type="button" id="sample">Показать пример на 450 000 USD</button>':'Автоматического пересчёта нет.')
+ const ok=price>0&&balance>=0&&(cash||term>0&&Number.isInteger(term))&&all('#pay input').every(x=>(cash&&x.closest('#instalments'))||x.checkValidity())
+ const i=unit.selectedIndex
+ budget=ok?(total+fees)/100:0
+ calc={currency,type:types[i],area:plans[i]?.net??null,mode:cash?'Полная оплата':'Рассрочка',demo}
+ if(ok)Object.assign(calc,{price,term,first:first/100,fees:fees/100,total:total/100,end:end/100,pay:regular/100,markup,period:cash?0:period,count,finalRegular:finalRegular/100})
+ const line=(t,n)=>spec(t,money(n/100))
+ const rows=ok&&!cash?Array.from({length:count},(_,k)=>line('Месяц '+Math.min(term,(k+1)*period),k===count-1?finalRegular:regular)).join(''):''
+ $('#result').innerHTML=ok?(demo?'<small>Пример расчёта</small>':'')+line('Цена квартиры',cents(price))+(markup?line('Наценка',cents(markup)):'')+line('Первый платёж',first)+(cash?'':line((period===3?'В квартал':'В месяц')+' × '+count,regular)+line('Сумма промежуточных платежей',balance)+line('Финальный остаток',end))+(fees?line('Расходы на покупку',fees):'')+'<div class="grand">'+line('Всего к оплате',total+fees)+'</div>'+(!cash?details('График платежей',line('При подписании',first)+rows+(end?line('В конце срока',end):'')+(finalRegular!==regular?'<small>Последний платёж учитывает округление.</small>':'')):''):'<p>'+(price?'Проверьте взнос, сумму остатка и срок от 1 до 24 целых месяцев.':'Укажите стоимость квартиры, чтобы увидеть расчёт.')+'</p>'
+ $('#quote').innerHTML=cta(!price?'Запросить цену квартиры':cash?'Получить условия полной оплаты':'Получить индивидуальный график платежей',i)
+
  $('#basis').textContent='Бюджет из расчёта выше — '+money(budget)+'. Вводите все суммы в '+currency+'.'
  let gross=val('rent')*val('occupied'),net=gross*(1-val('agent')/100)-val('year')
  $('#yield').innerHTML=budget&&val('rent')&&all('#invest input').every(x=>x.checkValidity())?spec('Валовая аренда за год',money(gross))+spec('После расходов',money(net))+spec('Доходность до расходов',fmt(100*gross/budget)+'%')+spec('После расходов',fmt(100*net/budget)+'%')+spec('Простая окупаемость',net>0?fmt(budget/net)+' лет':'Нет')+'<small>Сценарий по вашим данным без изменения курса и стоимости квартиры.</small>':'Укажите бюджет покупки и ставку аренды в одной валюте.'
 }
-$('#unit').onchange=()=>{if($('#unit').selectedIndex){$('#price').value='';$('#price').placeholder='Цена из вашего предложения'}else if($('#currency').value==='USD')$('#price').value=450000;calculate()}
-$('#pay').oninput=e=>{if(e.target.id==='currency')all('#price,#markup,#last,#costs input,#rent,#year').forEach(el=>el.value='');calculate();event(e.target.closest('#costs')?'ownership_calc':'installment_calc',calc)}
+const setMode=bind('mode',(i,u)=>{cash=i===0;calculate();if(u)event('installment_calc',calc)},1)
+setUnit(false)
+$('#pay').oninput=e=>{
+ if(e.target===unit){setUnit();event('view_apartment',{type:types[unit.selectedIndex]})}
+ if(e.target===priceInput)demo=false
+ if(e.target.id==='currency'){demo=false;all('#price,#markup,#last,#costs input,#rent,#year').forEach(el=>el.value='')}
+ calculate();event(e.target.closest('#costs')?'ownership_calc':'installment_calc',calc)
+}
 $('#invest').oninput=()=>{calculate();event('investment_calc')}
-calculate()
 function quiz(){
  let n=answers.length,count=answers[0]?.includes('гражданства')?6:5,box=$('.quiz')
  if(n===count){event('quiz_complete');box.innerHTML='<h3>Подготовим персональную подборку квартир</h3><p>Включим цены, планировки, графики платежей и условия покупки в Турции.</p>'+cta('Получить подборку')}
@@ -362,7 +523,7 @@ function quiz(){
 }
 quiz()
 function lead(btn){
- let source=btn.closest('article[id],section[id]')?.id||(btn.closest('header')?'header':btn.closest('.sticky')?'sticky':'hero'),request=btn.textContent.trim(),i=btn.dataset.lead!==''?+btn.dataset.lead:source==='pay'?$('#unit').selectedIndex-1:source==='quiz'?types.indexOf(answers[1]):source==='formats'?focusType:['family','duplex'].includes(offer)?focusType:-1
+ let source=btn.closest('article[id],section[id]')?.id||(btn.closest('header')?'header':btn.closest('.sticky')?'sticky':'hero'),request=btn.textContent.trim(),i=btn.dataset.lead!==''?+btn.dataset.lead:source==='pay'?unit.selectedIndex:source==='quiz'?types.indexOf(answers[1]):source==='formats'?focusType:['family','duplex'].includes(offer)?focusType:-1
  let goal=source==='quiz'?answers[0]:request,kind=/гражданств/i.test(goal)?'citizenship':/ВНЖ/.test(goal)?'residence':/аренд|инвест/i.test(goal)?'investment':'purchase'
  event('form_open',{source});if(['citizenship','residence'].includes(kind))event(kind+'_request')
  const catalog=request==='Скачать каталог'
@@ -374,7 +535,7 @@ function lead(btn){
  if(!catalog)$('#kind').selectedIndex=i+1
  $('form').onsubmit=e=>{e.preventDefault();let form=e.currentTarget,phone=form.elements.phone.value.replace(/\D/g,'');if(/[^+() 0-9-]/.test(form.elements.phone.value)||phone.length<7||phone.length>15){$('form output').textContent='Проверьте номер телефона';return}
  let n=catalog?i:$('#kind').selectedIndex-1
- window.meridianTest={project:'Babacan Meridian',country:'Турция',city:'Стамбул',district:'Бешикташ',property:'Квартира',number:null,floor:null,area:plans[n]?.net??null,format:types[n]||'Все форматы',price:null,example:{...calc},goal,kind,citizenship:kind==='citizenship',residence:kind==='residence',rental:kind==='investment',legalBudget:$('#legalBudget').value,quiz:[...answers],source,request,offer,url:location.href,utm:Object.fromEntries([...params].filter(([k])=>k.startsWith('utm_'))),yclid:params.get('yclid'),clientID:document.cookie.match(/(?:^|; )_ym_uid=([^;]+)/)?.[1]||null,channel:catalog?form.elements.messenger.value:$('#channel').value,comment:catalog?request:$('textarea').value}
+ window.meridianTest={project:'Babacan Meridian',country:'Турция',city:'Стамбул',district:'Бешикташ',property:'Квартира',number:null,floor:null,area:plans[n]?.net??null,format:types[n]||'Все форматы',price:source==='pay'&&!demo&&n===unit.selectedIndex?calc.price??null:null,example:source==='pay'&&n===unit.selectedIndex?{...calc}:null,goal,kind,citizenship:kind==='citizenship',residence:kind==='residence',rental:kind==='investment',legalBudget:$('#legalBudget').value,quiz:[...answers],source,request,offer,url:location.href,utm:Object.fromEntries([...params].filter(([k])=>k.startsWith('utm_'))),yclid:params.get('yclid'),clientID:document.cookie.match(/(?:^|; )_ym_uid=([^;]+)/)?.[1]||null,channel:catalog?form.elements.messenger.value:$('#channel').value,comment:catalog?request:$('textarea').value}
  $('form output').textContent='Проверка пройдена. Заявка не отправлена.'}
  dialog.onclose=()=>{$('#inner').replaceChildren();delete window.meridianTest}
 }
@@ -384,7 +545,9 @@ document.addEventListener('click',e=>{
  if('lead'in t)lead(b)
  if('zoom'in t){modal(img(t.zoom,b.querySelector('img').alt,true),true);$('#inner img').onclick=e=>e.target.classList.toggle('large');if(t.zoom!=31)event('view_layout',{plan:t.zoom})}
  if('compare'in t){let i=+t.compare;if(selected.has(i))selected.delete(i);else{selected.add(i);event('compare_add',{type:types[i]})}cards()}
- if('reset'in t){all('#catalog input').forEach(el=>el.value='');choose(0)}
+ if('reset'in t){all('#catalog input').forEach(el=>{if(el.type==='checkbox')el.checked=false;else el.value=''});$('#sort').selectedIndex=0;choose(0,true)}
+ if('pay'in t){const index=+t.pay;const keep=index===unit.selectedIndex&&!demo;unit.selectedIndex=index;setUnit(!keep);setMode(1,true);location.hash='pay';$('#pay').scrollIntoView();event('view_apartment',{type:types[index]})}
+ if(b.id==='sample'){demo=true;priceInput.value=450000;calculate();event('installment_calc',calc)}
  if('answer'in t){if(!answers.length)event('quiz_start');answers.push(b.textContent.trim());quiz()}
  if('back'in t){answers.pop();quiz()}
  if(t.channel){event(t.channel+'_click');let msg='Здравствуйте! '+($('#inner h3')?.textContent||'Интересует покупка квартиры')+' — Babacan Meridian в Бешикташе. Пришлите, пожалуйста, актуальные цены, планировки и условия рассрочки на 24 месяца.';if(/гражданств/.test(msg))msg='Здравствуйте! Рассматриваю недвижимость в Babacan Meridian для оформления гражданства Турции. Какие квартиры подходят по бюджету и условиям сделки?'
@@ -393,7 +556,7 @@ document.addEventListener('click',e=>{
 })
 function maintain(msg){return '<textarea readonly rows="6">'+esc(msg)+'</textarea>'}
 const phoneView=matchMedia('(max-width:850px)')
-const sectionNames={pay:'Рассчитать рассрочку',invest:'Аренда и расходы',other:'Другие проекты Стамбула'}
+const sectionNames={invest:'Аренда и расходы',other:'Другие проекты Стамбула'}
 const folds=[]
 for(const [id,title] of Object.entries(sectionNames)){
  let section=$('#'+id),button=document.createElement('button')
@@ -409,10 +572,6 @@ function reveal(hash){
 document.addEventListener('click',e=>{let link=e.target.closest('a[href^="#"]');if(link)reveal(link.hash)})
 window.addEventListener('hashchange',()=>reveal(location.hash))
 if(location.hash)reveal(location.hash)
-const sortBox=document.createElement('details')
-sortBox.innerHTML='<summary>Фильтры и сортировка</summary>'
-let sortFields=$('#catalog>.fields'),limits=$('#catalog>details')
-sortFields.before(sortBox);sortBox.append(sortFields,limits.querySelector('.fields'));limits.remove()
 const mini=document.createElement('div')
 mini.className='quick';mini.innerHTML='<a href="#catalog">Планировки</a><a href="#pay">Рассрочка</a><a href="#map">Карта</a><a href="#quiz">Подбор</a>'
 $('.facts').after(mini)
