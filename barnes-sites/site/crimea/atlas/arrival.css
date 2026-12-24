@@ -1,0 +1,85 @@
+/* Крым by BARN Estate. The map and its controls retain their final layout
+   throughout the opening, including the space occupied by the header. */
+#ba-arrival{display:none}
+.ba-arriving #ba-arrival{
+ --word:clamp(210px,min(36vw,65vh),550px);
+ display:grid;place-items:center;position:fixed;inset:0;z-index:10000;
+ overflow:hidden;background:white;isolation:isolate;color:#182328;
+}
+#ba-arrival.ba-parting{background:transparent}
+#ba-arrival canvas,#ba-arrival button{
+ position:absolute;display:block;inset:0;width:100%;height:100%;
+}
+#ba-arrival canvas{pointer-events:none}
+#ba-arrival canvas:first-child:not(:only-of-type){
+ filter:blur(clamp(1.45px,.19vw,3px));transform:scale(1.022);
+}
+#ba-arrival canvas+canvas{will-change:opacity}
+#ba-arrival button{
+ cursor:pointer;background:none;appearance:none;border:0;padding:0;
+ color:#1e2b30;font:500 13px/1.2 Manrope,Arial,sans-serif;
+}
+#ba-arrival button:focus-visible{outline:none}
+#ba-arrival button:focus-visible::after{
+ content:attr(aria-label);position:absolute;bottom:6%;left:50%;
+ transform:translateX(-50%);padding:10px 16px;border:1px solid currentColor;background:#fff;
+}
+.ba-arriving:before{
+ content:"";position:fixed;inset:0 0 auto;z-index:19;
+ height:170px;pointer-events:none;
+ background:linear-gradient(to bottom,#001321,#001d2b 50%,transparent);
+}
+.ba-arriving.ba-landed:before{
+ animation:ba-shade .42s .13s ease-out both;
+}
+@keyframes ba-shade{to{transform:translateY(-46%)}}
+.ba-signature{position:relative;top:-2%;width:var(--word);pointer-events:none}
+.ba-peninsula{display:block;width:100%;height:auto;overflow:visible}
+.ba-byline{
+ margin-top:5.7%;display:flex;align-items:center;justify-content:center;
+ color:#4b5051;line-height:1;
+}
+.ba-byline img{display:block;width:39.2%;height:auto;mix-blend-mode:multiply}
+.ba-byline i{
+ font:italic calc(var(--word)*.052) / 1 Georgia,"Times New Roman",serif;
+ margin-right:.68%;transform:translateY(.04em);
+}
+.ba-byline:before,.ba-byline:after{
+ content:"";width:11%;height:1px;margin:0 3.8%;
+ background:linear-gradient(90deg,transparent,#b29b76);
+}
+.ba-byline:after{transform:rotate(180deg)}
+@media(max-aspect-ratio:1/1){
+ .ba-arriving #ba-arrival{--word:clamp(200px,65vw,425px)}
+ .ba-byline img{width:48%}
+ .ba-byline i{font-size:calc(var(--word)*.066)}
+ .ba-byline{margin-top:7.3%}
+}
+@media(prefers-reduced-motion:no-preference){
+ #ba-arrival .ba-peninsula{animation:ba-letterpress 640ms cubic-bezier(.22,.74,.28,1) both}
+ #ba-arrival .ba-byline{animation:ba-letterpress 515ms 145ms cubic-bezier(.22,.74,.28,1) both}
+ .ba-parting .ba-signature{
+  animation:ba-vapor 990ms ease-in-out forwards;
+  -webkit-mask-image:linear-gradient(108deg,transparent 28%,#000 57%);
+  mask-image:linear-gradient(108deg,transparent 28%,#000 57%);
+  -webkit-mask-size:360% 130%;mask-size:360% 130%;
+  -webkit-mask-position:100% 50%;mask-position:100% 50%;
+ }
+ .ba-arriving .ba-labels{opacity:0!important;transition:none}
+ .ba-arriving:not(.ba-landed) :is(.header,.ba-location,.ba-shortcuts,.ba-hint,.ba-projects,.cr-map-tools,.atlas-camera-controls,.cr-map-bottom,.cr-map-credit){
+   opacity:0!important;pointer-events:none!important;
+ }
+ .ba-arriving.ba-landed :is(.header,.ba-location,.ba-shortcuts,.ba-hint,.ba-projects,.cr-map-tools,.atlas-camera-controls,.cr-map-bottom,.cr-map-credit){
+   animation:ba-surface .51s ease-out both;
+ }
+}
+@keyframes ba-letterpress{
+ from{opacity:0;filter:blur(7px);transform:translateY(5px) scale(.978)}
+ to{opacity:1;filter:none;transform:none}
+}
+@keyframes ba-vapor{
+ 0%{opacity:1;filter:blur(0);transform:scale(1);-webkit-mask-position:100% 50%;mask-position:100% 50%}
+ 55%{opacity:.79;filter:blur(1.7px);transform:scale(1.037) translateY(-2%);-webkit-mask-position:47% 50%;mask-position:47% 50%}
+ 100%{opacity:0;filter:blur(11px);transform:scale(1.115) translateY(-6%);-webkit-mask-position:0 50%;mask-position:0 50%}
+}
+@keyframes ba-surface{from{opacity:0}to{opacity:1}}
