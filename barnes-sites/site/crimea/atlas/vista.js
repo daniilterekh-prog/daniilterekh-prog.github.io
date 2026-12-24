@@ -2,8 +2,47 @@
    The site anchors never move horizontally. Shore and context are artistic. */
 (()=>{
 'use strict';
+// The same builder runs off the main thread or inline for file previews
+// and browsers that block workers. Only typed geometry crosses back.
+if(typeof document==='undefined'){
+ importScripts('models.js?v=fast-coast-1');
+ self.onmessage=({data})=>{
+   const mesh=build(data);
+   const buffers=[mesh.verts,mesh.indices,mesh.lanes,...Object.values(mesh.groups)];
+   self.postMessage(mesh,buffers.map(a=>a.buffer));
+ };
+ return;
+}
+function buildAsync(input){
+ if(!self.Worker||location.protocol==='file:')return build(input);
+ return new Promise((resolve,reject)=>{
+  const worker=new Worker('atlas/vista.js?v=fast-coast-1');
+  const end=()=>{clearTimeout(timer);worker.terminate();};
+  const timer=setTimeout(()=>{end();reject(Error('Panorama timeout'));},6500);
+  worker.onmessage=e=>{end();resolve(e.data);};
+  worker.onmessageerror=worker.onerror=e=>{e.preventDefault();end();reject(Error('Panorama worker'));};
+  // Keep the source arrays available in case worker creation or execution fails.
+  try{worker.postMessage(input);}catch(e){end();reject(e);}
+ }).catch(()=>build(input));
+}
 const waiting=new Map();
-window.BarnCoast=data=>waiting.get(data.key)?.(data);
+window.BarnCoast=data=>waiting.get(data.key)?.resolve(data);
+function coastalData(key){
+ if(waiting.has(key))return waiting.get(key).task;
+ const el=document.createElement('script');
+ const entry={};
+ entry.task=new Promise((resolve,reject)=>{
+  entry.resolve=resolve;
+  el.onerror=el.onload=()=>reject(Error('Missing coast: '+key));
+  entry.timer=setTimeout(el.onerror,24000);
+ }).finally(()=>{
+  clearTimeout(entry.timer);el.remove();waiting.delete(key);
+ });
+ waiting.set(key,entry);
+ el.src='atlas/vista-'+key+'.js?v=coast-2';
+ document.head.append(el);
+ return entry.task;
+}
 let swatches;
 function loadArt(bytes){
  if(!swatches)swatches=new Promise((resolve,reject)=>{
@@ -20,22 +59,26 @@ function loadArt(bytes){
 }
 window.BarnVista=async function(s,unpack,bytes){
  const art=loadArt(bytes);
- const data=new Promise((resolve,reject)=>{
-  const el=document.createElement('script');
-  const end=()=>{el.remove();waiting.delete(s.key);};
-  el.src='atlas/vista-'+s.key+'.js?v=coast-2';
-  waiting.set(s.key,x=>{end();resolve(x);});
-  el.onerror=()=>{end();reject(Error(s.key));};
-  document.head.append(el);
+ const data=coastalData(s.key);
+ const geometry=data.then(async d=>{
+  const [h,stone,salt,coast]=await Promise.all([unpack(d.relief),unpack(d.rock,Uint8Array),unpack(d.lakes,Uint8Array),unpack(d.coast)]);
+  const {nx,ny}=d;
+  for(let j=0;j<ny;j++)for(let i=1;i<nx;i++)h[j*nx+i]+=h[j*nx+i-1];
+  const info={...d,relief:null,coast:null,lakes:null,rock:null};
+  const mesh=await buildAsync({d:info,h,stone,salt,coast});
+  const look={...info,...mesh,...surface(info,h,coast)};
+  animate(look);
+  return look;
  });
- const [d,images]=await Promise.all([data,art]);
- const [h,stone,salt,coast]=await Promise.all([unpack(d.relief),unpack(d.rock,Uint8Array),unpack(d.lakes,Uint8Array),unpack(d.coast)]);
- const {nx,ny,x0,y0,step,marks,pads,unit,cx,cy,key}=d;
- const pi=Math.PI,sin=Math.sin,cos=Math.cos,abs=Math.abs,deg=pi/180;
- const cs=cos(d.yaw*deg),sn=sin(d.yaw*deg);
+ const [vista,images]=await Promise.all([geometry,art]);
+ vista.images=images;
+ s.vista=vista;
+};
+function surface(d,h,coast){
+ const {nx,ny,x0,y0,step,unit,cx,cy}=d;
+ const angle=d.yaw*(Math.PI/180),cs=Math.cos(angle),sn=Math.sin(angle);
  const clip=(x,l,r)=>Math.max(l,Math.min(x,r));
  const mix=(a,b,t)=>a+(b-a)*t;
- for(let j=0;j<ny;j++)for(let i=1;i<nx;i++)h[j*nx+i]+=h[j*nx+i-1];
  function local(x,y){return [((x-cx)*cs+(y-cy)*sn)/unit,((y-cy)*cs-(x-cx)*sn)/unit];}
  function value(grid,x,y){
   const u=clip((x-x0)/step,0,nx-1.00001),v=clip((y-y0)/step,0,ny-1.00001);
@@ -43,7 +86,6 @@ window.BarnVista=async function(s,unpack,bytes){
   return mix(mix(grid[i],grid[i+1],u-a),mix(grid[i+nx],grid[i+nx+1],u-a),v-b);
  }
  const z=(x,y)=>value(h,x,y)*.1;
- const lake=(x,y)=>value(salt,x,y)-122;
  const shore=x=>{const u=clip((x-x0)/step,0,nx-1.0001);return .1*mix(coast[u|0],coast[(u|0)+1],u%1);};
  const at=(x,y)=>z(...local(x,y));
  // Project waterfront icons onto the illustrated shoreline at their local
@@ -56,6 +98,34 @@ window.BarnVista=async function(s,unpack,bytes){
    const [u]=local(...point),v=shore(u)+offset;
    return [cx+unit*(u*cs-v*sn),cy+unit*(u*sn+v*cs)];
  }
+ return {at,z,local,landmark,shore,value};
+}
+function animate(look){
+ const {sin,cos,abs}=Math;
+ const fleet=look.fleet,poses=new Float32Array(8);
+ look.tracks=new Float32Array(8);
+ look.wakeTurn=new Float32Array(2);
+ look.sailing=seconds=>{
+   fleet.forEach(({x,y,r,rx,ry,speed},i)=>{
+    const t=seconds*speed/abs(rx);
+    const dx=rx*sin(t),dy=ry*(cos(t)-1);
+    const vx=rx*cos(t),vy=-ry*sin(t);
+    const length=Math.hypot(vx,vy);
+    const ca=vx/length,sa=vy/length;
+    poses.set([dx,dy,ca,sa],4*i);
+    look.tracks.set([x+dx,y+dy,r*ca,r*sa],4*i);
+    look.wakeTurn[i]=-r*rx*ry/(length*length*length);
+   });
+   return poses;
+ };
+}
+function build({d,h,stone,salt,coast}){
+ const {nx,ny,x0,y0,step,marks,pads,key}=d;
+ const pi=Math.PI,sin=Math.sin,cos=Math.cos,abs=Math.abs,deg=pi/180;
+ const clip=(x,l,r)=>Math.max(l,Math.min(x,r));
+ const mix=(a,b,t)=>a+(b-a)*t;
+ const {value,z,shore}=surface(d,h,coast);
+ const lake=(x,y)=>value(salt,x,y)-122;
  const verts=new Float32Array((nx+2)*(ny+2)*6),indices=new Uint32Array((nx+1)*(ny+1)*6);
  let k=0,t=0;
  for(let j=-1;j<=ny;j++)for(let i=-1;i<=nx;i++){
@@ -70,7 +140,7 @@ window.BarnVista=async function(s,unpack,bytes){
   }
  }
  const groups={};
- const look=s.vista={...d,relief:null,coast:null,lakes:null,rock:null,at,z,local,landmark,images,verts,indices,groups};
+ const fleet=[],look={verts,indices,groups,fleet};
  let seed=7181;
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const pick=arr=>arr[Math.floor(rnd()*arr.length)];
@@ -151,22 +221,6 @@ window.BarnVista=async function(s,unpack,bytes){
  }
  // Hull, fittings and sails turn as one. The water shader receives the
  // same position and tangent, plus signed curvature for the foam.
- const fleet=[],poses=new Float32Array(8);
- look.tracks=new Float32Array(8);
- look.wakeTurn=new Float32Array(2);
- look.sailing=seconds=>{
-   fleet.forEach(({x,y,r,rx,ry,speed},i)=>{
-    const t=seconds*speed/abs(rx);
-    const dx=rx*sin(t),dy=ry*(cos(t)-1);
-    const vx=rx*cos(t),vy=-ry*sin(t);
-    const length=Math.hypot(vx,vy);
-    const ca=vx/length,sa=vy/length;
-    poses.set([dx,dy,ca,sa],4*i);
-    look.tracks.set([x+dx,y+dy,r*ca,r*sa],4*i);
-    look.wakeTurn[i]=-r*rx*ry/(length*length*length);
-   });
-   return poses;
- };
  function yacht(x,y,r,rx,ry,speed){
    const motor=fleet.length===1;
    motion=[x,y,fleet.push({x,y,r,rx,ry,speed})];
@@ -257,7 +311,7 @@ window.BarnVista=async function(s,unpack,bytes){
     const walkers=i%4?2:1;
     for(let n=0;n<walkers;n++){
      const u=n*2.35-1,v=-8.44+(i%3)*.52+.78*n;
-     window.BarnPedestrian(add,x+u*cos(a)-v*sin(a),sy+31+u*sin(a)+v*cos(a),b+.45,
+     self.BarnPedestrian(add,x+u*cos(a)-v*sin(a),sy+31+u*sin(a)+v*cos(a),b+.45,
        facing+(n?.47:0),d.scale*(.94+.07*sin(i*3+n)),i+n*7);
     }
    }
@@ -587,5 +641,6 @@ window.BarnVista=async function(s,unpack,bytes){
   }
  }
  for(const [k,v] of Object.entries(groups))groups[k]=new Float32Array(v);
-};
+ return look;
+}
 })();

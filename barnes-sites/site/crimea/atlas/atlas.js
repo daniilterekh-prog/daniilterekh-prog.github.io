@@ -61,17 +61,33 @@
  function message(t=''){status.hidden=!t;status.textContent=t;}
  const cache=new Map(),resolvers=new Map();
  window.BarnAtlasData=data=>resolvers.get(data.key)?.(data);
- function load(key){
+ function load(key,geographic=false){
   if(cache.has(key))return cache.get(key);
-  const task=new Promise((resolve,reject)=>{
+  const source=geographic||key==='crimea'?loadMap(key):BarnAtlasGL.prepareCity(key);
+  const task=source.catch(err=>{
+    if(cache.get(key)===task)cache.delete(key);
+    throw err;
+  });
+  cache.set(key,task);return task;
+ }
+ async function destination(key){
+  try{return await load(key);}
+  catch(err){
+   if(key==='crimea')throw err;
+   // Only an explicit visit may fall back to the full geographic scene.
+   console.warn('Using geographic view',err);
+   return load(key,true);
+  }
+ }
+ function loadMap(key){
+  return new Promise((resolve,reject)=>{
     const node=make('script','',document.head);
     const timer=setTimeout(()=>fail(),24000);
     function done(){clearTimeout(timer);node.remove();resolvers.delete(key);}
     function fail(){done();reject(Error(key));}
     resolvers.set(key,data=>{done();resolve(BarnAtlasGL.prepare(data));});
     node.onerror=fail;node.src='atlas/'+key+'.js';
-  }).catch(err=>{cache.delete(key);throw err;});
-  cache.set(key,task);return task;
+  });
  }
  const loadingGround=new Set();
  window.BarnGround=async(slug,encoded)=>{
@@ -572,7 +588,7 @@
    cache.delete(id);
    promise.then(data=>{
     if(scene===data)return;
-    data.image.close();
+    data.image?.close();
     for(const p of data.models){p.image?.close();loadingGround.delete(p.slug);}
    },()=>{});
   }
@@ -589,7 +605,7 @@
    const note=setTimeout(()=>{if(valid())message('Загружаем рельеф · '+names[key]);},650);
    let cover;
    try{
-    const next=await load(key);
+    const next=await destination(key);
     if(!valid())return;
     cover=snapshot();
     scene=next;activeModel=null;
@@ -841,6 +857,14 @@
   const params=new URLSearchParams(location.search),link=params.get('atlas');
   const requested=mapProjects.find(p=>p.slug===link);
   const cityLink=cities.some(c=>c[3]===link);
+  // Reuse the intro for the shared full-resolution materials and one
+  // panorama. Respect data-saving preferences and links to the catalogue.
+  const network=navigator.connection;
+  const direct=requested?dest(requested):cityLink?link:null;
+  if(direct||opening&&!document.hidden&&!location.hash&&!reduced.matches&&
+     !network?.saveData&&!['slow-2g','2g','3g'].includes(network?.effectiveType)){
+   load(direct||'saki').catch(()=>{});
+  }
   if(opening)await opening.run(approach);
   if(epoch===0){
    if(requested)selectMapProject(requested.slug,true,params.get('card')==='1');

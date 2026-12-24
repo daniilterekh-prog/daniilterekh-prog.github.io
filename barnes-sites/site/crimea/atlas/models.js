@@ -1,6 +1,6 @@
 // Figures are built in metres in each terrace's local frame. Promenades use
 // the same proportions and wardrobe in the enlarged city model.
-window.BarnPedestrian=function(put,x,y,z,a,k,i){
+self.BarnPedestrian=function(put,x,y,z,a,k,i){
  const c=Math.cos(a),s=Math.sin(a);
  const skin=[0xc88456,0xefaf7d,0xbd7755,0xe3aa83][i%4];
  const hair=[0x473633,0x96623f,0x29221e,0x4c3730,0xb29065][i%5];
@@ -27,7 +27,7 @@ window.BarnPedestrian=function(put,x,y,z,a,k,i){
 };
 /* Hand-built parametric architectural impressions from the six catalogue renders.
    All model positions are derived from mapProjects, including both Yalta addresses. */
-window.BarnAtlasModels = function(s) {
+self.BarnAtlasModels = function(s) {
  'use strict';
  const {coord,altitude,key,trees,blocks}=s;
  const overview=key==='crimea',groups=s.groups={},pi=Math.PI;
@@ -220,6 +220,10 @@ window.BarnAtlasModels = function(s) {
  }
 
  const inside=(x,y)=>projects.some(p=>Math.hypot(p.pos[0]-x,p.pos[1]-y)<[71,84,116,132,67,86][p.i]);
+ // Panoramas draw their own scenery. Skip the hidden geographic trees and
+ // buildings, preserving the original plant layout for each residence.
+ if(!s.sites)populateDistrict();
+ function populateDistrict(){
  for(let i=0;i<trees.length;i+=2){
   const x=trees[i]*(overview?10:1),y=trees[i+1]*(overview?10:1);
   if(!inside(x,y)){
@@ -298,8 +302,11 @@ window.BarnAtlasModels = function(s) {
    yacht(33.526,45.103,96);
   }
  }
+ }
  function residence(p){
-  const [X,Y]=p.pos,Z=altitude(X,Y)+1;
+  const site=s.sites?.[p.slug];
+  if(site)seed=site[0];
+  const [X,Y]=p.pos,Z=site?site[1]:altitude(X,Y)+1;
   pivot=[X,Y,Z];p.z=Z;
   const bearing=[.06,.12,-.98,-.25,.04,.21][p.i],cs=Math.cos(bearing),sn=Math.sin(bearing);
   function put(shape,x,y,z,w,d,h,c,a=0,kind=0){
@@ -673,6 +680,7 @@ window.BarnAtlasModels = function(s) {
    window.BarnPedestrian(put,x,y,p.i===1&&Math.abs(x)<8?.46:.2,2.51*j+.7,1+.053*Math.sin(id*19),id);
   });
   pivot=null;
+  if(site)return;
   // Plant intermittent avenues along mapped streets. Keep the driveways open.
   for(const [width,...pts] of window.BarnStreets?.[p.slug]||[]){
    if(width<4)continue;

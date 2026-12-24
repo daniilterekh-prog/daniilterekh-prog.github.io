@@ -753,7 +753,12 @@ function primitive(type){
  }
  return new Float32Array(a);
 }
-const bytes=str=>Uint8Array.from(atob(str),ch=>ch.charCodeAt(0));
+function bytes(str){
+ if(Uint8Array.fromBase64)return Uint8Array.fromBase64(str);
+ const bin=atob(str),data=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)data[i]=bin.charCodeAt(i);
+ return data;
+}
 async function unpack(data,Type=Int16Array){
  const stream=new Blob([bytes(data)]).stream().pipeThrough(new DecompressionStream('gzip'));
  return new Type(await new Response(stream).arrayBuffer());
@@ -805,6 +810,26 @@ function textures(){
  }).catch(err=>{library=null;throw err;});
  return library;
 }
+// A panorama only draws the coastal mesh and the residence instances.
+// Coordinates and [random state, foundation z] are sampled before each
+// residence in the original district builder.
+const panoramas={
+ saki:{"sx":19400,"sy":17800,"lon":33.568,"lat":45.125,"kx":78543.20992297227,"ky":111132,"sites":{"sansara-saki":[3452419296,1.2072938130794335]}},
+ evpatoria:{"sx":20600,"sy":17800,"lon":33.37,"lat":45.19,"kx":78453.66531192318,"ky":111132,"sites":{"odyssey-residence":[2962690305,9.137026532821258],"beriy-palace":[949702119,1.7028542368074755]}},
+ sudak:{"sx":15300,"sy":14200,"lon":34.978,"lat":44.845,"kx":78927.7834973715,"ky":111132,"sites":{"atlas-sudak":[2196249041,11.40510729020362]}},
+ yalta:{"sx":19600,"sy":17800,"lon":34.197,"lat":44.508,"kx":79388.14485010505,"ky":111132,"sites":{"romanov-yalta":[611068735,105.82359576701941],"kedrovy-nikita":[3405588542,39.98774559110466]}}
+};
+async function prepareCity(key){
+ const cfg=panoramas[key];
+ const scene={...cfg,key,altitude:()=>0,
+   coord:(lon,lat)=>[(lon-cfg.lon)*cfg.kx,(lat-cfg.lat)*cfg.ky]};
+ const [,art]=await Promise.all([
+   window.BarnVista(scene,unpack,bytes),textures(),
+   streetData().then(()=>window.BarnAtlasModels(scene))
+ ]);
+ scene.art=art;
+ return scene;
+}
 async function prepare(d){
  const art=d.key!=='crimea'?textures():null;
  const streets=art?streetData():null;
@@ -833,8 +858,7 @@ async function prepare(d){
    scene.groups={};scene.models=[];scene.water=d.mask?bytes(d.mask):null;
  }else window.BarnAtlasModels(scene);
  scene.trees=scene.blocks=null;
- const vista=d.key!=='crimea'&&window.BarnVista?window.BarnVista(scene,unpack,bytes).catch(e=>{scene.vista=null;console.warn('Vista unavailable',e);}):null;
- scene.art=await art;await vista;
+ scene.art=await art;
  return scene;
 }
 function create(canvas){
@@ -880,7 +904,7 @@ function create(canvas){
   if(aniso)g.texParameterf(g.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   return t;
  });
- let loadedArt,loadedLandscape,coastMesh,laneMesh;
+ let loadedSurface,loadedArt,loadedLandscape,coastMesh,laneMesh;
  const landMaps=['limeMap','woods'].map((name,i)=>{
   g.uniform1i(loc[name],10+i);
   const map=tex(10+i,g.LINEAR_MIPMAP_LINEAR,g.MIRRORED_REPEAT);
@@ -942,7 +966,7 @@ function create(canvas){
   if(active===s)return;
   buffers.forEach(b=>g.deleteBuffer(b));buffers=[];
   chunks.forEach(m=>g.deleteVertexArray(m.vao));chunks=[];
-  if(terrain)g.deleteVertexArray(terrain);
+  if(terrain){g.deleteVertexArray(terrain);terrain=null;}
   if(laneMesh){g.deleteVertexArray(laneMesh);laneMesh=null;}
   if(coastMesh){g.deleteVertexArray(coastMesh);coastMesh=null;}
   if(s.art&&loadedArt!==s.art){
@@ -953,10 +977,15 @@ function create(canvas){
     });
   }
   active=s;lastShadow='';
-  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,albedo);
-  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s.image);g.generateMipmap(g.TEXTURE_2D);
-  terrain=g.createVertexArray();g.bindVertexArray(terrain);
-  buffer(s.verts);attr(0,3,3,0);buffer(s.indices,g.ELEMENT_ARRAY_BUFFER);
+  if(s.image){
+    if(loadedSurface!==s.image){
+      g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,albedo);
+      g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s.image);g.generateMipmap(g.TEXTURE_2D);
+      loadedSurface=s.image;
+    }
+    terrain=g.createVertexArray();g.bindVertexArray(terrain);
+    buffer(s.verts);attr(0,3,3,0);buffer(s.indices,g.ELEMENT_ARRAY_BUFFER);
+  }
   if(s.vista){
     const v=s.vista;
     if(v.images!==loadedLandscape){
@@ -1093,5 +1122,5 @@ function create(canvas){
  }
  return render;
 }
-window.BarnAtlasGL={create,prepare};
+window.BarnAtlasGL={create,prepare,prepareCity};
 })();
