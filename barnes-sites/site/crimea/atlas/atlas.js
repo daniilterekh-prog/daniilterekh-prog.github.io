@@ -60,12 +60,15 @@
  catch(err){console.warn('2D Atlas',err);render=null;}
  function message(t=''){status.hidden=!t;status.textContent=t;}
  const cache=new Map(),resolvers=new Map();
+ const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2;
+ const geographicViews=new Set();
  window.BarnAtlasData=data=>resolvers.get(data.key)?.(data);
  function load(key,geographic=false){
   if(cache.has(key))return cache.get(key);
   const source=geographic||key==='crimea'?loadMap(key):BarnAtlasGL.prepareCity(key);
+  if(geographic)geographicViews.add(key);
   const task=source.catch(err=>{
-    if(cache.get(key)===task)cache.delete(key);
+    if(cache.get(key)===task){cache.delete(key);geographicViews.delete(key);}
     throw err;
   });
   cache.set(key,task);return task;
@@ -585,6 +588,10 @@
   if(!small)return;
   for(const [id,promise] of cache){
    if(id==='crimea'||id===key||id===old.key)continue;
+   // Keep compact panoramas and pending loads. The geographic fallback
+   // has its own large imagery and must still be released on mobile.
+   if(!lowMemory&&!geographicViews.has(id))continue;
+   geographicViews.delete(id);
    cache.delete(id);
    promise.then(data=>{
     if(scene===data)return;
@@ -857,13 +864,24 @@
   const params=new URLSearchParams(location.search),link=params.get('atlas');
   const requested=mapProjects.find(p=>p.slug===link);
   const cityLink=cities.some(c=>c[3]===link);
-  // Reuse the intro for the shared full-resolution materials and one
-  // panorama. Respect data-saving preferences and links to the catalogue.
+  // Start common materials and the requested panorama first. The intro
+  // never waits for a download. Avoid speculative data on metered links.
   const network=navigator.connection;
   const direct=requested?dest(requested):cityLink?link:null;
-  if(direct||opening&&!document.hidden&&!location.hash&&!reduced.matches&&
-     !network?.saveData&&!['slow-2g','2g','3g'].includes(network?.effectiveType)){
-   load(direct||'saki').catch(()=>{});
+  const warm=opening&&!document.hidden&&!location.hash&&!reduced.matches&&
+     !network?.saveData&&!['slow-2g','2g','3g'].includes(network?.effectiveType);
+  if(direct||warm){
+   const first=direct||'saki';
+   const primary=load(first).catch(()=>{});
+   if(warm&&!lowMemory&&window.Worker&&location.protocol!=='file:'){
+    primary.then(data=>{if(data?.vista)render.prime(data);});
+    const rest=()=>{
+     if(document.hidden)return;
+     for(const [,,,key] of cities)if(key!==first)load(key).catch(()=>{});
+    };
+    if(direct)primary.then(rest);
+    else rest();
+   }
   }
   if(opening)await opening.run(approach);
   if(epoch===0){

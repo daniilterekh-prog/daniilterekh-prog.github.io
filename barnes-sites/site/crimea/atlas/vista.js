@@ -8,7 +8,7 @@ if(typeof document==='undefined'){
  importScripts('models.js?v=fast-coast-1');
  self.onmessage=({data})=>{
    const mesh=build(data);
-   const buffers=[mesh.verts,mesh.indices,mesh.lanes,...Object.values(mesh.groups)];
+   const buffers=[mesh.lanes,...Object.values(mesh.groups)];
    self.postMessage(mesh,buffers.map(a=>a.buffer));
  };
  return;
@@ -16,7 +16,7 @@ if(typeof document==='undefined'){
 function buildAsync(input){
  if(!self.Worker||location.protocol==='file:')return build(input);
  return new Promise((resolve,reject)=>{
-  const worker=new Worker('atlas/vista.js?v=fast-coast-1');
+  const worker=new Worker('atlas/vista.js?v=fast-coast-2');
   const end=()=>{clearTimeout(timer);worker.terminate();};
   const timer=setTimeout(()=>{end();reject(Error('Panorama timeout'));},6500);
   worker.onmessage=e=>{end();resolve(e.data);};
@@ -24,6 +24,14 @@ function buildAsync(input){
   // Keep the source arrays available in case worker creation or execution fails.
   try{worker.postMessage(input);}catch(e){end();reject(e);}
  }).catch(()=>build(input));
+}
+// Stream the tiles together but build one city at a time. This bounds
+// temporary allocations and frees other cores for the arrival animation.
+let queue=Promise.resolve();
+function enqueue(input){
+ const job=queue.then(()=>buildAsync(input));
+ queue=job.catch(()=>{});
+ return job;
 }
 const waiting=new Map();
 window.BarnCoast=data=>waiting.get(data.key)?.resolve(data);
@@ -65,8 +73,9 @@ window.BarnVista=async function(s,unpack,bytes){
   const {nx,ny}=d;
   for(let j=0;j<ny;j++)for(let i=1;i<nx;i++)h[j*nx+i]+=h[j*nx+i-1];
   const info={...d,relief:null,coast:null,lakes:null,rock:null};
-  const mesh=await buildAsync({d:info,h,stone,salt,coast});
-  const look={...info,...mesh,...surface(info,h,coast)};
+  const mesh=await enqueue({d:info,h,stone,salt,coast});
+  const terrain=terrainFor(info,h,coast,stone,salt);
+  const look={...info,...mesh,...terrain,...surface(info,h,coast)};
   animate(look);
   return look;
  });
@@ -119,28 +128,54 @@ function animate(look){
    return poses;
  };
 }
+// All four tiles use the same planar grid. Keep just the original height
+// and classification samples for each city. Expand them into one staging
+// buffer at activation. WebGL copies this synchronously in bufferData.
+let grid;
+function terrainFor({nx,ny,x0,y0,step},h,coast,stone,salt){
+ const key=[nx,ny,x0,y0,step].join('/');
+ if(!grid||grid.key!==key){
+  const vertices=new Float32Array((nx+2)*(ny+2)*6);
+  const indices=new Uint32Array((nx+1)*(ny+1)*6);
+  let k=0,t=0;
+  for(let j=-1;j<=ny;j++)for(let i=-1;i<=nx;i++){
+   const f=k/6;
+   vertices[k]=i<0?-15000:i===nx?15000:x0+i*step;
+   vertices[k+1]=j<0?-15000:j===ny?15000:y0+j*step;
+   k+=6;
+   if(i<nx&&j<ny){
+    const b=f+nx+2;
+    indices[t++]=f;indices[t++]=f+1;indices[t++]=b;
+    indices[t++]=b;indices[t++]=f+1;indices[t++]=b+1;
+   }
+  }
+  grid={key,vertices,indices};
+ }
+ const {vertices,indices}=grid;
+ function terrainVertices(){
+  let k=0;
+  for(let j=-1;j<=ny;j++){
+   const row=Math.min(ny-1,Math.max(0,j))*nx;
+   for(let i=-1;i<=nx;i++,k+=6){
+    const ix=Math.min(nx-1,Math.max(0,i)),p=row+ix;
+    vertices[k+2]=h[p]*.1;
+    vertices[k+3]=vertices[k+1]-coast[ix]*.1;
+    vertices[k+4]=salt[p]-122;
+    vertices[k+5]=stone[p]/15;
+   }
+  }
+  return vertices;
+ }
+ return {indices,terrainVertices};
+}
 function build({d,h,stone,salt,coast}){
- const {nx,ny,x0,y0,step,marks,pads,key}=d;
+ const {marks,pads,key}=d;
  const pi=Math.PI,sin=Math.sin,cos=Math.cos,abs=Math.abs,deg=pi/180;
  const clip=(x,l,r)=>Math.max(l,Math.min(x,r));
  const mix=(a,b,t)=>a+(b-a)*t;
  const {value,z,shore}=surface(d,h,coast);
  const lake=(x,y)=>value(salt,x,y)-122;
- const verts=new Float32Array((nx+2)*(ny+2)*6),indices=new Uint32Array((nx+1)*(ny+1)*6);
- let k=0,t=0;
- for(let j=-1;j<=ny;j++)for(let i=-1;i<=nx;i++){
-  const ix=clip(i,0,nx-1),iy=clip(j,0,ny-1),p=iy*nx+ix,f=k/6;
-  const x=i<0?-15000:i===nx?15000:x0+ix*step,y=j<0?-15000:j===ny?15000:y0+iy*step;
-  verts[k++]=x;verts[k++]=y;verts[k++]=h[p]*.1;
-  verts[k++]=y-coast[ix]*.1;verts[k++]=salt[p]-122;verts[k++]=stone[p]/15;
-  if(i<nx&&j<ny){
-   const b=f+nx+2;
-   indices[t++]=f;indices[t++]=f+1;indices[t++]=b;
-   indices[t++]=b;indices[t++]=f+1;indices[t++]=b+1;
-  }
- }
- const groups={};
- const fleet=[],look={verts,indices,groups,fleet};
+ const groups={},fleet=[],look={groups,fleet};
  let seed=7181;
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const pick=arr=>arr[Math.floor(rnd()*arr.length)];

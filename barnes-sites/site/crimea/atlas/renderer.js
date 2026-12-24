@@ -904,7 +904,7 @@ function create(canvas){
   if(aniso)g.texParameterf(g.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   return t;
  });
- let loadedSurface,loadedArt,loadedLandscape,coastMesh,laneMesh;
+ let loadedSurface,coastMesh,laneMesh;
  const landMaps=['limeMap','woods'].map((name,i)=>{
   g.uniform1i(loc[name],10+i);
   const map=tex(10+i,g.LINEAR_MIPMAP_LINEAR,g.MIRRORED_REPEAT);
@@ -956,12 +956,34 @@ function create(canvas){
    g.enable(g.DEPTH_TEST);g.useProgram(program);
  }
  let active,terrain,chunks=[],buffers=[],lastShadow='';
+ let coastIndexBuffer,coastIndices;
  function buffer(array,target=g.ARRAY_BUFFER){
   const b=g.createBuffer();buffers.push(b);g.bindBuffer(target,b);g.bufferData(target,array,g.STATIC_DRAW);
  }
  function attr(id,count,stride,offset,inst=0){
   g.enableVertexAttribArray(id);g.vertexAttribPointer(id,count,g.FLOAT,false,stride*4,offset*4);g.vertexAttribDivisor(id,inst);
  }
+ const uploaded=new Map();
+ function upload(tex,unit,image){
+  if(uploaded.get(tex)===image)return;
+  g.activeTexture(g.TEXTURE0+unit);g.bindTexture(g.TEXTURE_2D,tex);
+  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,image);
+  g.generateMipmap(g.TEXTURE_2D);
+  uploaded.set(tex,image);
+ }
+ // Spread shared texture uploads over separate frames. If a tap comes
+ // first, activate() completes any remaining uploads before drawing.
+ render.prime=scene=>{
+  let i=0;
+  function step(){
+   if(active?.key!=='crimea'||document.hidden||g.isContextLost())return;
+   const j=i-maps.length;
+   if(j<0)upload(maps[i],4+i,scene.art[i]);
+   else upload(landMaps[j],10+j,scene.vista.images[j]);
+   if(++i<maps.length+landMaps.length)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+ };
  function activate(s){
   if(active===s)return;
   buffers.forEach(b=>g.deleteBuffer(b));buffers=[];
@@ -969,13 +991,7 @@ function create(canvas){
   if(terrain){g.deleteVertexArray(terrain);terrain=null;}
   if(laneMesh){g.deleteVertexArray(laneMesh);laneMesh=null;}
   if(coastMesh){g.deleteVertexArray(coastMesh);coastMesh=null;}
-  if(s.art&&loadedArt!==s.art){
-    loadedArt=s.art;
-    maps.forEach((tex,i)=>{
-      g.activeTexture(g.TEXTURE4+i);g.bindTexture(g.TEXTURE_2D,tex);
-      g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s.art[i]);g.generateMipmap(g.TEXTURE_2D);
-    });
-  }
+  if(s.art)maps.forEach((tex,i)=>upload(tex,4+i,s.art[i]));
   active=s;lastShadow='';
   if(s.image){
     if(loadedSurface!==s.image){
@@ -988,16 +1004,16 @@ function create(canvas){
   }
   if(s.vista){
     const v=s.vista;
-    if(v.images!==loadedLandscape){
-      loadedLandscape=v.images;
-      for(let i=0;i<2;i++){
-        g.activeTexture(g.TEXTURE10+i);g.bindTexture(g.TEXTURE_2D,landMaps[i]);
-        g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,v.images[i]);
-        g.generateMipmap(g.TEXTURE_2D);
-      }
-    }
+    landMaps.forEach((tex,i)=>upload(tex,10+i,v.images[i]));
     coastMesh=g.createVertexArray();g.bindVertexArray(coastMesh);
-    buffer(v.verts);attr(0,3,6,0);attr(1,3,6,3);buffer(v.indices,g.ELEMENT_ARRAY_BUFFER);
+    buffer(v.terrainVertices());attr(0,3,6,0);attr(1,3,6,3);
+    // The topology persists across city switches and is local to this GL context.
+    if(!coastIndexBuffer)coastIndexBuffer=g.createBuffer();
+    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,coastIndexBuffer);
+    if(coastIndices!==v.indices){
+      g.bufferData(g.ELEMENT_ARRAY_BUFFER,v.indices,g.STATIC_DRAW);
+      coastIndices=v.indices;
+    }
     laneMesh=g.createVertexArray();g.bindVertexArray(laneMesh);buffer(v.lanes);attr(0,3,6,0);attr(1,3,6,3);
     for(const [name,data] of Object.entries(v.groups)){
      const vao=g.createVertexArray();g.bindVertexArray(vao);
