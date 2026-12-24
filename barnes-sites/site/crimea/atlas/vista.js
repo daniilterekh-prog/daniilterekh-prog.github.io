@@ -5,7 +5,7 @@
 // The same builder runs off the main thread or inline for file previews
 // and browsers that block workers. Only typed geometry crosses back.
 if(typeof document==='undefined'){
- importScripts('models.js?v=fast-coast-1');
+ importScripts('models.js?v=panorama-3');
  self.onmessage=({data})=>{
    const mesh=build(data);
    const buffers=[mesh.lanes,...Object.values(mesh.groups)];
@@ -16,7 +16,7 @@ if(typeof document==='undefined'){
 function buildAsync(input){
  if(!self.Worker||location.protocol==='file:')return build(input);
  return new Promise((resolve,reject)=>{
-  const worker=new Worker('atlas/vista.js?v=fast-coast-2');
+  const worker=new Worker('atlas/vista.js?v=panorama-3');
   const end=()=>{clearTimeout(timer);worker.terminate();};
   const timer=setTimeout(()=>{end();reject(Error('Panorama timeout'));},6500);
   worker.onmessage=e=>{end();resolve(e.data);};
@@ -47,7 +47,7 @@ function coastalData(key){
   clearTimeout(entry.timer);el.remove();waiting.delete(key);
  });
  waiting.set(key,entry);
- el.src='atlas/vista-'+key+'.js?v=coast-2';
+ el.src='atlas/vista-'+key+'.js?v=panorama-3';
  document.head.append(el);
  return entry.task;
 }

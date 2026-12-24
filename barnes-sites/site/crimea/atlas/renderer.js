@@ -18,7 +18,7 @@ uniform float span, detail, exaggerate, scaleModel;
 uniform vec4 vessels[2];
 uniform int stage;
 uniform vec4 pose;
-uniform float vista,unit;
+uniform float unit;
 uniform vec4 sites[2];
 out vec3 world, nrm, local, sizeV;
 out vec4 material;
@@ -42,13 +42,6 @@ void main(){
     local=vec3(0);sizeV=vec3(1);nrm=vec3(0,0,1);material=vec4(0.,0.,0.,-2.);
   }else if(stage==0){
     p=position*vec3(1.,1.,exaggerate);
-    for(int i=0;i<2;i++){
-      vec4 site=sites[i];
-      if(site.w>0.){
-        float r=distance(p.xy,site.xy)/(site.w*scaleModel);
-        p.z=mix(site.z-1.6,p.z,smoothstep(.87,1.33,r));
-      }
-    }
     nrm=vec3(0,0,1); material=vec4(0.,0.,0.,-1.);
     local=vec3(0); sizeV=vec3(1);
   } else {
@@ -73,29 +66,13 @@ void main(){
      p.xy=pivot.xy+boat.xy+turn*(p.xy-pivot.xy);
      nrm.xy=turn*nrm.xy;
     }
-    if(stage==2&&vista>.5){
+    if(stage==2){
      mat2 transform=mat2(pose.z,-pose.w,pose.w,pose.z);
      vec2 site=transform*(pivot.xy-pose.xy)/unit;
      float altitude=distance(site,sites[0].xy)<1.?sites[0].z:sites[1].z;
      p=vec3(site,altitude)+vec3(transform*(p.xy-pivot.xy),p.z-pivot.z)*scaleModel;
      nrm.xy=transform*nrm.xy;
-    }else if(stage==2) p=pivot+(p-pivot)*scaleModel;
-    else if(stage==1&&scaleModel>1.){
-      if(dot(abs(pivot.xy),vec2(1))>.0){
-        float a=smoothstep(1.,4.7,scaleModel);
-        bool plant=(paint.a>9.5&&paint.a<13.5)||paint.a==15.;
-        vec3 size=plant?vec3(3.57,3.57,2.77):vec3(1.43,1.43,2.36);
-        p=pivot+(p-pivot)*mix(vec3(1.),size,a);
-      }
-      // Hide context footprints covered by the enlarged architectural miniatures.
-      for(int i=0;i<2;i++){
-        vec4 site=sites[i];
-        if(site.w>0. && distance(origin.xy,site.xy)<site.w*scaleModel*.96){
-          gl_Position=vec4(3.,3.,3.,1.);return;
-        }
-      }
     }
-
   }
   world=p;
   vec3 rel=p-center;
@@ -116,13 +93,12 @@ uniform float vista,palette;
 uniform vec4 tracks[2];
 uniform vec2 wakeTurn;
 uniform sampler2D limeMap,woods;
-uniform sampler2D foliage,finishes,glazing,streets;
+uniform sampler2D foliage,finishes,glazing;
 uniform vec4 camera;
 uniform vec3 center,eyeV;
 uniform vec2 extent,viewport;
 uniform float detail,span,tt;
-uniform sampler2D surface,randomTex,groundTex;
-uniform vec3 groundOrigin;
+uniform sampler2D surface,randomTex;
 uniform highp sampler2DShadow shade;
 out vec4 frag;
 float rand2(vec2 uv){return texture(randomTex,uv/256.).r-.5;}
@@ -299,13 +275,11 @@ void main(){
  vec3 col;
 
  vec2 xy=world.xy;
- float city=step(.5,detail);
- float fine=1.-smoothstep(600.,4500.,camera.z);
  vec2 uv=xy/extent*vec2(1,-1)+.5;
  float sh=shadow();
  if(material.w<-2.5){col=vec3(0.);
  }else if(material.w<-1.5){col=bay(world,branchUV,sh);
- }else if(material.w<-.5 && city<.5){
+ }else if(material.w<-.5){
    // Regional relief is already lit in geographical coordinates, independent of the view.
    // The sea continues 256 samples past the mesh on all sides.
    vec2 reliefUV=(uv-.5)*vec2(3200./3712.,2048./2560.)+.5;
@@ -331,51 +305,6 @@ void main(){
    col=surf+vec3(.018,.031,.033)*soft*sea;
    col+=vec3(.013*paper+sea*.031*shimmer);
    col*=1.-.15*dot(screen-.5,screen-.5);
- }else if(material.w<-.5){
-   vec3 surf=texture(surface,uv).rgb;
-   vec2 patchUV=(world.xy-groundOrigin.xy)*vec2(1.,-1.)/930.+.5;
-   if(groundOrigin.z>0.) {
-      float weight=1.-smoothstep(.335,.494,max(abs(patchUV.x-.5),abs(patchUV.y-.5)));
-      surf=mix(surf,texture(groundTex,patchUV).rgb,weight*(1.-smoothstep(1050.,1950.,camera.z)));
-   }
-   float sea=smoothstep(.008,.1,surf.b-surf.r);
-   vec2 point=xy*mix(.002,.054,city);
-   vec2 p=point*vec2(.53,2.4);
-   float ripples=grit(p+vec2(tt*.17,tt*.25)+rand2(p*.066)*2.);
-   float waves=grit(p*.19+vec2(tt*.11,0));
-   float closeWave=grit(p*6.+vec2(0,tt*.58));
-   float spec=pow(max(0.,ripples*2.9+waves*.62),5.);
-   float glint=pow(max(0.,1.-abs(gl_FragCoord.x/viewport.x-.23+waves*.13)),8.);
-   vec3 water=surf*(.99+.44*ripples+.18*waves+closeWave*.36*fine)
-     +vec3(.8,1.,1.)*(spec*(.11+.54*glint)+.012*glint);
-   vec3 norm=normalize(cross(dFdx(world),dFdy(world)));
-   float sun=dot(norm,normalize(vec3(-.92,-.61,1.)));
-   float rough=grit(point*.87)+grit(point*6.)*.53+fine*grit(xy*.8);
-   vec3 land=surf*(1.015+rough*.25+clamp(sun-.74,-.65,.32)*.46);
-
-   if(city>.5){
-     float cover=smoothstep(.03,.16,surf.g-surf.r);
-     land*=mix(vec3(.94,.97,.99),vec3(.75,.91,.94),cover);
-     land*=1.+fine*(grit(xy*.16)*.26+grit(xy*1.8)*.21);
-     // Fine geological strata on bare slopes, canopy relief and sunlit rock.
-     float slope=1.-abs(norm.z);
-     float mountains=smoothstep(55.,410.,world.z)*smoothstep(.007,.15,slope);
-     float stratum=grit(xy*.091+vec2(.065,.16)*world.z);
-     vec3 stoneColor=vec3(.83,.71,.575)*(.83+stratum*.67+.5*(sun-.53));
-     land=mix(land,stoneColor,mountains*.52);
-     vec3 dark=vec3(.185,.273,.127)*(1.+rough*.58+stratum*.37);
-     float forest=smoothstep(.011,.09,surf.g-surf.r);
-     land=mix(land,dark,forest*(.47+.13*rough));
-     if(groundOrigin.z>0.){
-       float wt=1.-smoothstep(.338,.469,max(abs(patchUV.x-.5),abs(patchUV.y-.5)));
-       vec3 masks=texture(streets,patchUV).rgb;
-       vec3 pavement=mix(vec3(.771,.718,.624),vec3(.344,.34,.315),masks.g);
-       pavement+=.14*grit(xy*1.4)+.48*masks.b;
-       land=mix(land,pavement,masks.r*wt*(1.-smoothstep(1020.,1750.,camera.z)));
-     }
-     land*=mix(vec3(.43,.48,.56),vec3(1.),sh);
-   }else land*=sh;
-   col=mix(land,water*(city>.5?.7+.3*sh:sh),sea);
  } else {
    col=material.rgb;
    vec3 toEye=normalize(center+eyeV*camera.z-world);
@@ -385,21 +314,7 @@ void main(){
    vec2 face=abs(nrm.z)>.65?local.xy:st;
    float grain=grit(face*1.65+world.xy*.28);
    vec3 illumination=vec3(.522,.55,.609)+vec3(.681,.599,.511)*sun*sh+.081*nrm.z;
-   if(city<.5){
-     float lum=.72+.38*sun+.036*nrm.z;
-     if(kind==3.){
-       vec3 roundN=normalize(local/sizeV+.08*nrm);
-       float rim=abs(dot(roundN,toEye));
-       float noise=grit(st*2.7+world.xy*1.1)+.57*grit(st*8.6);
-       if(rim<.065+noise*.29 && length(local.xy/sizeV.xy)>.41)discard;
-       lum=clamp(.81+.34*dot(roundN,lightDir)+.66*noise+.12*grain+.18*local.z/sizeV.z,.5,1.35);
-     }else if(kind==4.)lum+=.08*sin(local.x*20.)+.05*grain;
-     else if(kind==1. && abs(nrm.z)<.1){
-       vec2 f=abs(fract(st/vec2(3.55,3.45))-.5);
-       col=mix(col,vec3(.19,.28,.29),.8*(1.-smoothstep(.2,.3,f.x))*(1.-smoothstep(.23,.36,f.y)));
-     }
-     col*=lum*(.99+.057*grain)*sh;
-   } else if(leaves){
+   if(leaves){
      // Each spray curves away from its own branch. Light the crown as a whole,
      // with a shaded root, warm translucent tips and cool inner branches.
      float crown=clamp(1.-branchUV.y,0.,1.);
@@ -410,10 +325,8 @@ void main(){
      }
      col=albedo*(vec3(.48,.56,.62)+vec3(.58,.52,.39)*sh)*wrap;
      col+=vec3(.091,.067,.024)*crown*sh;
-     if(vista>.5){
-       col*=vec3(.88,.891,.91)*(.791+.226*sh);
-       col+=vec3(.098,.068,.025)*pow(crown,4.)*sh;
-     }
+     col*=vec3(.88,.891,.91)*(.791+.226*sh);
+     col+=vec3(.098,.068,.025)*pow(crown,4.)*sh;
    } else {
      vec2 cell=vec2((st.x/branchUV.y+.5)*max(1.,round(branchUV.y/3.25)),(local.z+sizeV.z*.5)/3.45);
      float up=local.z/sizeV.z+.5;
@@ -497,7 +410,6 @@ void main(){
          col*=1.-.14*seam+.065*(hash(floor(p))-.5);
        }
      }
-     if(vista<.5&&(kind==1.||kind==4.))col=mix(col,material.rgb,smoothstep(900.,3300.,camera.z)*.46);
      col*=illumination*(1.+.045*grain);
    }
  }
@@ -515,31 +427,7 @@ void main(){
    col+=vec3(.036,.024,.002)*smoothstep(.48,.83,val);
    col=mix(col,vec3(.70,.784,.814),.505*farView+.126*smoothstep(166.,650.,world.y));
    col=mix(col,sky,horiz);
- }else if(city>.5){
-   float haze=smoothstep(1.02,3.8,depth/camera.z);
-   float edge=max(abs(uv.x-.5),abs(uv.y-.5))*2.;
-   float rim=smoothstep(.73,1.,edge);
-   float d=max(haze*.67,rim);
-   if(camera.z<475.)d=max(d,smoothstep(2.35,3.55,depth/camera.z));
-   if(depth<camera.z && col.b>col.r){
-     d=0.;col=mix(col,vec3(.015,.175,.245)+grit(world.xy*vec2(.01,.08))*.065,rim);
-   }
-   vec2 screen=gl_FragCoord.xy/viewport;
-   float cloud=grit(screen*vec2(4.,15.))+.4*grit(screen*vec2(9.,31.));
-   vec3 sky=mix(vec3(.46,.725,.91),vec3(.99,.92,.78),smoothstep(.0,.32,1.-screen.y+.10*cloud));
-   sky=mix(sky,vec3(.99,.96,.93),smoothstep(.1,.37,cloud)*.54);
-   col=mix(col,sky,d);
- }
- if(vista<.5&&city>.5){
-   float farView=smoothstep(1100.,4600.,camera.z);
-   float lum=dot(col,vec3(.28,.6,.12));
-   col=mix(vec3(lum),col,1.03+.086*farView);
-   col*=vec3(1.048,1.006,.955);
-   col+=vec3(.054,.026,.004)*smoothstep(.43,.89,lum);
-   col=mix(col,vec3(.91,.855,.74),farView*.37*smoothstep(1.08,1.83,depth/camera.z));
- }
- // Match the ivory relief, cool blue shadow and sage vegetation of the peninsula.
- if(city>.5 || vista>.5){
+   // Match the ivory relief, cool blue shadow and sage vegetation of the peninsula.
    float y=dot(col,vec3(.26,.65,.09));
    float foliage=smoothstep(.02,.13,min(col.g-col.b,col.g-col.r)*1.5);
    float warm=smoothstep(.08,.27,col.r-col.b);
@@ -733,8 +621,6 @@ function primitive(type){
  }
  const rings={
    box:[4,[-.5,1],[.5,1]],roof:[4,[-.5,1],[.5,.04]],
-   leaf:[8,[-.5,.21],[-.31,.82],[-.035,1],[.29,.85],[.5,.28]],
-   pine:[7,[-.5,.44],[-.29,.99],[.05,.86],[.3,.52],[.5,.02]],
    pole:[10,[-.5,1],[.5,1]], cone:[12,[-.5,1],[.5,.01]],
    dome:[20,[-.5,1],[-.14,.96],[.20,.74],[.42,.4],[.5,.015]]
  };
@@ -763,27 +649,6 @@ async function unpack(data,Type=Int16Array){
  const stream=new Blob([bytes(data)]).stream().pipeThrough(new DecompressionStream('gzip'));
  return new Type(await new Response(stream).arrayBuffer());
 }
-// Vector detail for the last kilometre. Each channel is coverage for one
-// geometric layer (sidewalk, roadway and centre markings respectively).
-function streetPlan(slug){
- const n=2048,canvas=document.createElement('canvas');
- canvas.width=canvas.height=n;
- const ctx=canvas.getContext('2d',{alpha:false});
- ctx.translate(n/2,n/2);ctx.scale(n/930,n/930);ctx.lineJoin='round';ctx.lineCap='round';
- const paths=window.BarnStreets?.[slug]||[];
- for(let pass=0;pass<3;pass++){
-  ctx.strokeStyle=['#f00','#ff0','#fff'][pass];
-  if(pass===2)ctx.setLineDash([2.35,3.8]);
-  for(const [w,...points] of paths){
-   if(pass===2&&w<5.4)continue;
-   ctx.lineWidth=pass===0?w+(w>4?3.12:.9):pass===1?w:.21;
-   ctx.beginPath();ctx.moveTo(points[0],points[1]);
-   for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);
-   ctx.stroke();
-  }
- }
- return canvas;
-}
 let districts;
 function streetData(){
  if(!districts)districts=new Promise(resolve=>{
@@ -810,9 +675,7 @@ function textures(){
  }).catch(err=>{library=null;throw err;});
  return library;
 }
-// A panorama only draws the coastal mesh and the residence instances.
-// Coordinates and [random state, foundation z] are sampled before each
-// residence in the original district builder.
+// Geographic reference frame and deterministic [seed, foundation height] per project.
 const panoramas={
  saki:{"sx":19400,"sy":17800,"lon":33.568,"lat":45.125,"kx":78543.20992297227,"ky":111132,"sites":{"sansara-saki":[3452419296,1.2072938130794335]}},
  evpatoria:{"sx":20600,"sy":17800,"lon":33.37,"lat":45.19,"kx":78453.66531192318,"ky":111132,"sites":{"odyssey-residence":[2962690305,9.137026532821258],"beriy-palace":[949702119,1.7028542368074755]}},
@@ -831,9 +694,7 @@ async function prepareCity(key){
  return scene;
 }
 async function prepare(d){
- const art=d.key!=='crimea'?textures():null;
- const streets=art?streetData():null;
- const [height,trees,blocks,image]=await Promise.all([unpack(d.h,Uint16Array),unpack(d.trees),unpack(d.blocks),createImageBitmap(new Blob([bytes(d.tex)],{type:'image/webp'}))]);
+ const [height,image]=await Promise.all([unpack(d.h,Uint16Array),createImageBitmap(new Blob([bytes(d.tex)],{type:'image/webp'}))]);
  const {nx,ny,sx,sy,ex}=d;
  const at=(i,j)=>height[i+j*nx]*.1;
  const altitude=(x,y)=>{
@@ -846,20 +707,13 @@ async function prepare(d){
  for(let j=-1;j<=ny;j++)for(let i=-1;i<=nx;i++){
    const k=verts.length/3;
    // The steep approach sees beyond the default ocean on tall screens.
-   const horizon=d.key==='crimea'?24:8;
+   const horizon=24;
    const x=i<0?-horizon:i===nx?horizon:i/(nx-1)-.5;
    const y=j<0?horizon:j===ny?-horizon:.5-j/(ny-1);
    verts.push(x*sx,y*sy,at(Math.min(nx-1,Math.max(i,0)),Math.min(ny-1,Math.max(j,0))));
    if(i<nx&&j<ny)ix.push(k,k+stride,k+1,k+1,k+stride,k+stride+1);
  }
- const scene={...d,tex:null,h:null,image,altitude,coord,trees,blocks,verts:new Float32Array(verts),indices:new Uint32Array(ix)};
- await streets;
- if(d.key==='crimea'){
-   scene.groups={};scene.models=[];scene.water=d.mask?bytes(d.mask):null;
- }else window.BarnAtlasModels(scene);
- scene.trees=scene.blocks=null;
- scene.art=await art;
- return scene;
+ return {key:d.key,sx,sy,ex,image,altitude,coord,groups:{},models:[],verts:new Float32Array(verts),indices:new Uint32Array(ix)};
 }
 function create(canvas){
  const g=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
@@ -876,7 +730,7 @@ function create(canvas){
  if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));
  g.useProgram(program);
  const loc={};
- for(const n of ['vessels','tracks','wakeTurn','center','rightV','upV','eyeV','camera','shiftX','span','detail','exaggerate','scaleModel','stage','extent','viewport','tt','surface','randomTex','shade','groundOrigin','groundTex','sites','foliage','finishes','glazing','streets','vista','palette','unit','pose','limeMap','woods'])loc[n]=g.getUniformLocation(program,n);
+ for(const n of ['vessels','tracks','wakeTurn','center','rightV','upV','eyeV','camera','shiftX','span','detail','exaggerate','scaleModel','stage','extent','viewport','tt','surface','randomTex','shade','sites','foliage','finishes','glazing','vista','palette','unit','pose','limeMap','woods'])loc[n]=g.getUniformLocation(program,n);
  const tex=(unit,filter,wrap=g.CLAMP_TO_EDGE)=>{
    g.activeTexture(g.TEXTURE0+unit);
    const id=g.createTexture();g.bindTexture(g.TEXTURE_2D,id);
@@ -884,13 +738,6 @@ function create(canvas){
    return id;
  };
  g.uniform1i(loc.surface,0);g.uniform1i(loc.randomTex,1);g.uniform1i(loc.shade,2);
- g.uniform1i(loc.groundTex,3);
- g.uniform1i(loc.streets,9);
- const roads=tex(9,g.LINEAR_MIPMAP_LINEAR);
- g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));g.generateMipmap(g.TEXTURE_2D);
- const ground=tex(3,g.LINEAR_MIPMAP_LINEAR);
- g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));g.generateMipmap(g.TEXTURE_2D);
- let lastPatch;
  const albedo=tex(0,g.LINEAR_MIPMAP_LINEAR);
  const aniso=g.getExtension('EXT_texture_filter_anisotropic');
  if(aniso)g.texParameterf(g.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,g.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
@@ -1023,60 +870,27 @@ function create(canvas){
     }
   }
   for(const [key,data] of Object.entries(s.groups)){
-   const [stage,name,lod,zone]=key.split('/');
+   const [stage,name,lod]=key.split('/');
    const vao=g.createVertexArray();g.bindVertexArray(vao);
    const shape=primitive(name);buffer(shape);attr(0,3,6,0);attr(1,3,6,3);
    buffer(data);attr(2,3,15,0,1);attr(3,3,15,3,1);attr(4,4,15,6,1);attr(5,2,15,10,1);attr(6,3,15,12,1);
-   chunks.push({vao,zone:+zone,stage:+stage,lod:+lod,count:data.length/15,vertices:shape.length/6});
+   chunks.push({vao,stage:+stage,lod:+lod,count:data.length/15,vertices:shape.length/6});
   }
  }
- function geography(s,v,time){
+ function peninsula(s,v,time){
   g.uniform1f(loc.vista,0);
-  const city=s.key!=='crimea',w=canvas.width,h=canvas.height;
+  const w=canvas.width,h=canvas.height;
   const span=Math.min(v.dist*.94,v.width*v.dist/v.f*1.31);
-  const target=s.models.find(p=>v.dist<1950&&Math.hypot(v.focus[0]-p.pos[0],v.focus[1]-p.pos[1])<760);
-  if(target?.image){
-    if(lastPatch!==target){
-      g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,ground);
-      g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,target.image);
-      g.generateMipmap(g.TEXTURE_2D);lastPatch=target;
-      g.activeTexture(g.TEXTURE9);g.bindTexture(g.TEXTURE_2D,roads);
-      const plan=streetPlan(target.slug);
-      g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,plan);
-      g.generateMipmap(g.TEXTURE_2D);plan.width=plan.height=1;
-    }
-    g.uniform3f(loc.groundOrigin,...target.pos,1);
-  } else g.uniform3f(loc.groundOrigin,0,0,0);
-  const sites=new Float32Array(8);
-  s.models.forEach((p,i)=>sites.set([...p.pos,p.z,[62,77,101,110,56,86][p.i]],i*4));
-  g.uniform4fv(loc.sites,sites);
   g.uniform3fv(loc.center,v.focus);g.uniform3fv(loc.rightV,v.right);g.uniform3fv(loc.upV,v.up);g.uniform3fv(loc.eyeV,v.eye);
   g.uniform1f(loc.shiftX,v.shift||0.);
   g.uniform4f(loc.camera,2*v.f/v.width,2*v.f/v.height,v.dist,v.offset);
   g.uniform2f(loc.extent,s.sx,s.sy);g.uniform2f(loc.viewport,w,h);
   g.uniform1f(loc.exaggerate,s.ex);g.uniform1f(loc.scaleModel,v.scale);
   g.uniform1f(loc.span,span);g.uniform1f(loc.tt,time*.001);
-  const zone=v.dist<438?2+s.models.findIndex(p=>Math.max(Math.abs(v.focus[0]-p.pos[0]),Math.abs(v.focus[1]-p.pos[1]))<300):0;
-  const objects=()=>{
-   for(const m of chunks){
-    if(m.stage===3||(zone>1&&m.zone!==zone)||(m.lod===1&&v.dist>2300))continue;
-    g.uniform1i(loc.stage,m.stage);g.bindVertexArray(m.vao);g.drawArraysInstanced(g.TRIANGLES,0,m.vertices,m.count);
-   }
-  };
-  const id=[...v.focus,v.dist,v.scale].join(',');
-  if(lastShadow!==id){
-   lastShadow=id;g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,res,res);
-   g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,null);
-   g.uniform1f(loc.detail,-1);g.clear(g.DEPTH_BUFFER_BIT);
-   objects();
-   g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindTexture(g.TEXTURE_2D,shadow);
-  }
-  const close=city&&v.dist<1800&&film(w,h);
   g.viewport(0,0,w,h);g.clearColor(.59,.76,.83,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-  g.uniform1f(loc.detail,+city);g.uniform1i(loc.stage,0);g.bindVertexArray(terrain);
+  g.uniform1f(loc.detail,0);g.uniform1i(loc.stage,0);g.bindVertexArray(terrain);
   g.drawElements(g.TRIANGLES,s.indices.length,g.UNSIGNED_INT,0);
-  objects();g.bindVertexArray(null);
-  if(close)develop(w,h,v);
+  g.bindVertexArray(null);
  }
  function panorama(s,v,time){
   const view=s.vista,w=canvas.width,h=canvas.height,dist=v.dist/view.unit;
@@ -1105,7 +919,7 @@ function create(canvas){
     g.drawElements(g.TRIANGLES,view.indices.length,g.UNSIGNED_INT,0);
     g.uniform1i(loc.stage,5);g.bindVertexArray(laneMesh);g.drawArrays(g.TRIANGLES,0,view.lanes.length/6);
     for(const m of chunks){
-     if(m.stage<2||m.lod&&dist>1200)continue;
+     if(m.lod&&dist>1200)continue;
      g.uniform1i(loc.stage,m.stage);g.bindVertexArray(m.vao);
      g.drawArraysInstanced(g.TRIANGLES,0,m.vertices,m.count);
     }
@@ -1125,16 +939,12 @@ function create(canvas){
   g.viewport(0,0,w,h);g.clearColor(.568,.758,.896,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
   g.uniform1f(loc.detail,1);draw();
   g.uniform1i(loc.stage,6);g.drawArrays(g.TRIANGLES,0,3);
-  if(ok){
-   if(v.scenic<1){g.enable(g.BLEND);g.blendFunc(g.CONSTANT_ALPHA,g.ONE_MINUS_CONSTANT_ALPHA);g.blendColor(0,0,0,v.scenic);}
-   develop(w,h,{...v,dist});
-   g.disable(g.BLEND);
-  }
+  if(ok)develop(w,h,{...v,dist});
  }
  function render(s,v,time){
   activate(s);
-  if(!s.vista||v.scenic<1)geography(s,v,time);
-  if(s.vista&&v.scenic>0)panorama(s,v,time);
+  if(s.vista)panorama(s,v,time);
+  else peninsula(s,v,time);
  }
  return render;
 }

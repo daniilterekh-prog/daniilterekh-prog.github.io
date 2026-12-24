@@ -15,14 +15,11 @@
 .ba-ready button,.ba-ready summary,.ba-ready a{font-family:var(--mapface)}
 .ba-ready button{cursor:pointer}
 .ba-ready :is(button,a,summary):focus-visible{outline:3px solid #ffc760;outline-offset:3px}
-.ba-anchor,.ba-button,.ba-stem,.ba-dot,.ba-sea,.ba-popup, .ba-mark{position:absolute;left:0;top:0}
+.ba-anchor,.ba-button,.ba-stem,.ba-dot,.ba-sea,.ba-popup{position:absolute;left:0;top:0}
 .ba-anchor{pointer-events:none;z-index:3}
 .ba-stem{transform-origin:0 50%;background:#752237;height:1.3px;box-shadow:0 0 1px #fff3da}
 .ba-dot{width:9px;height:9px;border-radius:50%;border:1.55px solid var(--paper);background:var(--port);transform:translate(-50%,-50%);box-shadow:0 1px 5px #34101785}
 .ba-button{width:max-content;height:auto;pointer-events:auto;font:600 clamp(12px,1.08vw,19px)/1.23 var(--mapface);border:none;letter-spacing:-.03em;padding:3px 5px;background:none;color:#292219;white-space:nowrap;transition:color .25s,filter .25s}
-
-.ba-mark{z-index:1;pointer-events:none}
-.ba-mark:after{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#ffdf91;box-shadow:0 0 18px 9px #ffdc7580}
 .ba-photo{z-index:6}
 .ba-place .ba-button{background:#fff1d9f5;box-shadow:0 3px 13px #21110145;display:flex;align-items:center;gap:6px;border-radius:20px;min-height:32px;padding:5px 7px;color:#332c20;font-size:12px;font-weight:600;letter-spacing:-.02em}
 .ba-place span{padding-right:4px}
@@ -62,13 +59,12 @@
 .ba-ready .cr-map-status{top:40%;left:50%;bottom:auto;transform:translate(-50%,-50%);position:absolute}
 .atlas-spot-popover .atlas-place-image{display:block;width:100%;max-height:120px;object-fit:cover;margin-top:8px}
 @media (max-width:1020px){
- 
+
  .ba-title{font-size:26px}
  .ba-ready .cr-map-tools{right:13px;top:15px}
- 
+
  .ba-projects{bottom:28px;left:auto;right:73px;transform:none}
- .ba-ready>.atlas-camera-controls{right:12px}
-}
+ .ba-ready>.atlas-camera-controls{right:12px}}
 @media (max-width:700px){
  .ba-ready .cr-map-tools{top:12px;right:12px}
  .ba-ready .atlas-toolbar .atlas-poi-menu summary,.ba-back,.ba-ready .cr-map-button{height:36px;min-height:36px;padding:0 12px;font-size:12px}.ba-projects button{height:29px;min-height:29px;padding:0 10px;font-size:11px}
@@ -83,18 +79,16 @@
  .ba-ready .cr-map-button.primary-map-action,.ba-ready .cr-map-button{flex:none;padding:0 14px}
  .ba-place .ba-button{min-height:28px;padding:5px}
  .ba-place svg{width:18px;height:18px}
- 
- .ba-ready .cr-map-tools:has(.atlas-poi-menu[open]){z-index:21}
-}
+
+ .ba-ready .cr-map-tools:has(.atlas-poi-menu[open]){z-index:21}}
 @media(max-height:560px){
  .ba-ready .cr-map-credit{display:none}
- 
+
  .ba-ready .cr-map-tools{top:10px}
  .ba-ready .cr-map-bottom{bottom:10px;left:10px;transform:none}
  .ba-ready .ba-projects{left:auto;right:55px;bottom:10px;transform:none}
  .ba-ready>.atlas-camera-controls{right:8px;bottom:10px}
- .ba-popup img{height:72px}
-}
+ .ba-popup img{height:72px}}
 @media(prefers-reduced-motion:reduce){.ba-ready *{animation:none!important;transition:none!important}}
 
 .ba-ready .ba-photo img,.ba-ready .ba-popup img{filter:none;opacity:1;image-rendering:auto!important}
@@ -115,8 +109,7 @@
 /* Keep controls reachable on landscape phones. */
 @media(max-height:430px) and (orientation:landscape){
  .cr-map-screen.ba-ready,.cr-map-screen.ba-fallback{min-height:0}
- .ba-ready>.atlas-camera-controls{bottom:9px;right:9px}
-}
+ .ba-ready>.atlas-camera-controls{bottom:9px;right:9px}}
 
 @font-face{font-family:"Prata";src:url("../media/007476b9dac1fe560990.ttf") format("truetype");font-display:swap}
 /* Regional view — title taken from the opening signature. */
@@ -162,7 +155,6 @@
 .ba-city.ba-main:is(:hover,:focus-within) .ba-button:after{transform:scaleX(1)}
 .ba-city.ba-main:is(:hover,:focus-within) .ba-dot:after{transform:scale(1.33)}
 .ba-city.ba-main:is(:hover,:focus-within) .ba-dot{background:#f7dca5}
-.ba-minor .ba-button{font-size:12px}
 .ba-sea{
  font:500 clamp(10px,.8vw,16px)/1.3 var(--mapface);
  color:#c8dde0;opacity:.72;letter-spacing:.5em;text-shadow:none;text-transform:uppercase;white-space:nowrap;
@@ -176,8 +168,7 @@
 [data-scene="crimea"] .ba-ready>.atlas-camera-controls button.ba-compass{background:#f5f2e9}
 @media(max-width:1020px) and (min-height:561px){
  .ba-location:has(.ba-branded){top:clamp(34px,calc(28vh - 16vw),130px)}
- .ba-title.ba-branded{--word:clamp(144px,21vw,185px)}
-}
+ .ba-title.ba-branded{--word:clamp(144px,21vw,185px)}}
 @media(max-width:700px){
  .ba-location:has(.ba-branded){top:11.5%}
  .ba-title.ba-branded{--word:clamp(122px,41vw,178px)}
@@ -186,23 +177,18 @@
  .ba-city.ba-main .ba-dot{width:7px;height:7px;border-width:1px}
  .ba-city.ba-main .ba-dot:after{inset:-4px}
  .ba-city:not(.ba-main) .ba-dot{width:4px;height:4px;border-width:.6px}
- .ba-sea{font-size:clamp(8px,2.03vw,10px);letter-spacing:.25em}
- 
-}
+ .ba-sea{font-size:clamp(8px,2.03vw,10px);letter-spacing:.25em}}
 
 @media(max-height:560px){
  .ba-location:has(.ba-branded){left:18px;top:16px;transform:none}
  .ba-title.ba-branded{--word:110px}
  .ba-city.ba-main .ba-button{font-size:16px;padding:3px}
  .ba-city .ba-button{font-size:10px;padding:1px 2px}
- .ba-sea{font-size:9px}
-}
+ .ba-sea{font-size:9px}}
 @media(max-width:360px){
  [data-scene="crimea"] .ba-ready>.atlas-camera-controls{bottom:56px}
  .ba-city .ba-button{padding:1px 2px;font-size:9.5px}
- .ba-city.ba-main .ba-button{font-size:14px}
- 
-}
+ .ba-city.ba-main .ba-button{font-size:14px}}
 
 /* The flat fallback keeps its photo pins and camera controls. */
 .ba-fallback,.ba-fallback :is(.map-visual,.map-stage){background:#142c3d!important}
@@ -226,8 +212,7 @@
  .cr-map-screen.ba-fallback .atlas-black{left:56%!important;right:auto!important;transform:none!important}
  .cr-map-screen.ba-fallback .cr-map-tools{bottom:auto;left:auto;top:12px;right:12px;width:auto}
  .cr-map-screen.ba-fallback .atlas-poi-menu .atlas-poi-options{left:auto;right:0;top:calc(100% + 6px);bottom:auto;max-height:60svh}
- .cr-map-screen.ba-fallback .atlas-poi-menu summary{height:36px;min-height:36px;font-size:12px}
-}
+ .cr-map-screen.ba-fallback .atlas-poi-menu summary{height:36px;min-height:36px;font-size:12px}}
 
 /* The peninsula is a fixed index. Only the four city scenes own camera gestures. */
 [data-scene="crimea"] .ba-ready :is(.map-visual,.cr-map-engine,.ba-canvas,.ba-labels,.ba-transition){touch-action:pan-y pinch-zoom;cursor:default}
@@ -242,8 +227,6 @@
 .ba-directory .ba-city .ba-button:before{content:"";position:absolute;inset:-3px}
 [data-scene="crimea"] .ba-ready:after{z-index:1}
 [data-scene="crimea"] .ba-hint{white-space:nowrap}
-
-.ba-mark{display:none}
 .ba-directory .ba-residences{z-index:4}
 .ba-directory .ba-residence:focus-visible{outline:2px solid #fff4d6;outline-offset:3px}
 [data-scene="crimea"] .ba-directory .ba-residence{touch-action:pan-y pinch-zoom}
@@ -305,8 +288,7 @@ html{scroll-padding-top:0}
 @media(prefers-reduced-motion:no-preference){
  .ba-ready:not(.ba-flying) .ba-hint .ba-wave{animation:map-ripple 2.45s ease-out .65s 3}
  .ba-ready:not(.ba-flying) .ba-hint .ba-finger{animation:map-tap 2.45s ease-in-out .65s 3}
- .ba-arriving .ba-ready .ba-hint :is(.ba-wave,.ba-finger){animation-play-state:paused}
-}
+ .ba-arriving .ba-ready .ba-hint :is(.ba-wave,.ba-finger){animation-play-state:paused}}
 @keyframes map-tap{0%,32%,100%{transform:none}15%{transform:translateY(-2px) scale(.91)}}
 @keyframes map-ripple{0%,12%{opacity:0;transform:scale(.62)}16%{opacity:.9}54%,100%{opacity:0;transform:scale(1.7)}}
 [data-layout="wide"] .ba-directory .ba-city.ba-main .ba-button{font-size:clamp(15px,4.5vh,23px)}
@@ -347,25 +329,21 @@ html{scroll-padding-top:0}
  [data-layout="stack"] .ba-location:has(.ba-branded){top:37px}
  [data-layout="stack"] .ba-phone-grid .ba-residence{gap:3px}
  [data-layout="stack"] .ba-phone-grid .ba-residence small{margin-top:1px}
- [data-layout="wide"] .ba-hint{bottom:14px}
-}
+ [data-layout="wide"] .ba-hint{bottom:14px}}
 @media(max-width:980px){
  [data-layout="standard"] .ba-residences{gap:8px}
  [data-layout="standard"] .ba-residence{width:clamp(96px,11.7vw,114px)}
- [data-layout="standard"] .ba-residence strong{font-size:clamp(10px,1.23vw,12px);letter-spacing:-.02em}
-}
+ [data-layout="standard"] .ba-residence strong{font-size:clamp(10px,1.23vw,12px);letter-spacing:-.02em}}
 @media(max-width:810px) and (orientation:landscape){
  [data-layout="wide"] .ba-hint{left:60%;font-size:11px}
  [data-layout="wide"] .ba-residence{gap:5px;max-width:27vw}
  [data-layout="wide"] .ba-residence strong{font-size:10px}
- [data-scene="crimea"] .ba-ready .cr-map-bottom .cr-map-button{font-size:11px;min-height:30px;height:30px}
-}
+ [data-scene="crimea"] .ba-ready .cr-map-bottom .cr-map-button{font-size:11px;min-height:30px;height:30px}}
 @media(max-width:350px){
  [data-layout="stack"] .ba-directory .ba-city.ba-main .ba-button{font-size:13px}
  [data-layout="stack"] .ba-phone-grid .ba-residence strong{font-size:9.5px}
  [data-scene="crimea"] .cr-map-screen .cr-map-tools{top:8px;right:9px}
- [data-scene="crimea"] .cr-map-screen .atlas-toolbar .atlas-poi-menu summary{font-size:11px;height:31px;min-height:31px}
-}
+ [data-scene="crimea"] .cr-map-screen .atlas-toolbar .atlas-poi-menu summary{font-size:11px;height:31px;min-height:31px}}
 
 [data-layout="wide"] .ba-city[data-city="Евпатория"] .ba-button:before{
  inset:50% auto auto 100%;width:var(--leader,0);height:1px;
@@ -373,8 +351,7 @@ html{scroll-padding-top:0}
 }
 @media(max-width:310px){
  [data-layout="stack"] .ba-phone-grid .ba-residence strong{font-size:8.5px}
- [data-layout="stack"] .ba-location:has(.ba-branded){top:44px}
-}
+ [data-layout="stack"] .ba-location:has(.ba-branded){top:44px}}
 
 /* City panoramas use the peninsula's ivory type, champagne lines and deep sea tones. */
 .cr-map-screen{
@@ -464,8 +441,7 @@ html{scroll-padding-top:0}
  .ba-ready>.ba-back{left:13px;top:15px}
  .ba-ready .ba-projects button{padding:0 10px}
  .ba-ready .ba-photo .ba-pin{width:132px}
- .ba-ready .ba-photo .ba-pin b{font-size:11px;padding:26% 8px 7px}
-}
+ .ba-ready .ba-photo .ba-pin b{font-size:11px;padding:26% 8px 7px}}
 @media(max-width:689px) and (min-height:481px){
  .ba-ready>.ba-back{left:12px;top:12px}
  .ba-ready .ba-location:not(:has(.ba-branded)){top:clamp(55px,7.8svh,78px)}
@@ -477,8 +453,7 @@ html{scroll-padding-top:0}
  .ba-ready .ba-photo .ba-pin b:after{display:none}
  .ba-ready .ba-place .ba-button{min-height:32px;padding:6px}
  .ba-ready .ba-place .ba-button:before{content:"";position:absolute;inset:-5px}
- .ba-ready .ba-projects button{font-size:11px}
-}
+ .ba-ready .ba-projects button{font-size:11px}}
 @media(max-height:520px) and (orientation:landscape){
  .ba-ready>.ba-back{left:10px;top:10px}
  .ba-ready .ba-location:not(:has(.ba-branded)){top:14px}
@@ -487,8 +462,7 @@ html{scroll-padding-top:0}
  .ba-ready .ba-photo .ba-pin{width:110px}
  .ba-ready .ba-photo .ba-pin b{font-size:10px;padding:20% 5px 5px}
  .ba-pin b:after{display:none}
- .ba-ready .ba-projects button{font-size:11px;padding:0 8px}
-}
+ .ba-ready .ba-projects button{font-size:11px;padding:0 8px}}
 
 /* Selected residence. The scene remains interactive around the sheet. */
 .ba-sheet{
@@ -538,7 +512,6 @@ html{scroll-padding-top:0}
 .ba-sheet .ba-actions .ba-enquire:hover{background:var(--gilt)}
 .ba-sheet .ba-actions .ba-visit:hover{background:#fff2}
 .ba-reading .cr-map-bottom{visibility:hidden}
-.ba-reading .ba-mark{display:none}
 .ba-reading .ba-projects{left:calc(50% + min(12vw,198px));transform:translateX(-50%);right:auto;width:max-content}
 @media(min-width:761px) and (max-height:790px){
  .ba-sheet{--pad:16px;max-height:calc(100% - 144px)}
@@ -546,8 +519,7 @@ html{scroll-padding-top:0}
  .ba-property .ba-caption{margin-top:6px;font-size:12px}
  .ba-property .ba-features{margin-top:12px;gap:5px;font-size:12px}
  .ba-property .ba-value{margin-top:12px;padding-top:12px}
- .ba-actions{padding-top:12px}
-}
+ .ba-actions{padding-top:12px}}
 @media(max-height:650px) and (orientation:landscape){
  .ba-sheet{--pad:14px;left:12px;top:60px;transform:none;width:min(310px,43vw);max-height:calc(100% - 70px)}
  .ba-property .ba-caption{display:none}
@@ -556,13 +528,11 @@ html{scroll-padding-top:0}
  .ba-property h2{font-size:21px}
  .ba-property .ba-value{margin-top:10px;padding-top:10px}
  .ba-actions{padding-top:10px}
- .ba-sheet .ba-actions a{font-size:11px;height:39px}
-}
+ .ba-sheet .ba-actions a{font-size:11px;height:39px}}
 @media(min-height:521px) and (max-height:650px) and (orientation:landscape){
  .ba-sheet{top:50%;transform:translateY(-50%);max-height:calc(100% - 150px)}
  .ba-ready .ba-location:not(:has(.ba-branded)){top:15px}
- .ba-town{font-size:25px}
-}
+ .ba-town{font-size:25px}}
 @media(max-height:450px) and (orientation:landscape){
  .ba-sheet{--pad:11px;width:min(310px,45vw)}
  .ba-sheet .ba-cover,.ba-reading .ba-projects{display:none}
@@ -571,8 +541,7 @@ html{scroll-padding-top:0}
  .ba-property h2{font-size:18px}
  .ba-value strong{font-size:18px}
  .ba-sheet .ba-dismiss{width:30px;height:30px;right:6px;top:6px}
- .ba-sheet .ba-actions a{font-size:10px;height:35px}
-}
+ .ba-sheet .ba-actions a{font-size:10px;height:35px}}
 @media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:9/11){
  .ba-sheet{
   --pad:clamp(12px,4vw,20px);left:50%;top:auto;bottom:max(15px,env(safe-area-inset-bottom));transform:translateX(-50%);
@@ -595,16 +564,13 @@ html{scroll-padding-top:0}
  .ba-sheet .ba-dismiss{width:42px;height:42px;top:1px;right:1px;background:none;border:0}
 
  .ba-reading .ba-projects,.ba-reading .cr-map-credit{display:none}
- .ba-ready.ba-reading>.atlas-camera-controls{bottom:calc(var(--sheet-h,245px) + 32px)}
-}
+ .ba-ready.ba-reading>.atlas-camera-controls{bottom:calc(var(--sheet-h,245px) + 32px)}}
 @media(prefers-reduced-motion:no-preference){
  .ba-sheet{animation:property-enter .4s cubic-bezier(.2,.8,.2,1) both}
  .ba-sheet.ba-approach{animation-delay:.57s}
- @keyframes property-enter{from{opacity:0;translate:0 13px}to{opacity:1;translate:0 0}}
-}
+ @keyframes property-enter{from{opacity:0;translate:0 13px}to{opacity:1;translate:0 0}}}
 @media(prefers-reduced-motion:reduce){
- .ba-ready .ba-photo .ba-pin img,.ba-sheet .ba-actions a{transition:none}
-}
+ .ba-ready .ba-photo .ba-pin img,.ba-sheet .ba-actions a{transition:none}}
 
 /* Keep the same selection and sheet controls on devices without WebGL. */
 .ba-fallback.ba-reading .atlas-camera-controls{display:none}

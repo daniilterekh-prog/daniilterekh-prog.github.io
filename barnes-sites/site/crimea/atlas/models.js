@@ -29,36 +29,19 @@ self.BarnPedestrian=function(put,x,y,z,a,k,i){
    All model positions are derived from mapProjects, including both Yalta addresses. */
 self.BarnAtlasModels = function(s) {
  'use strict';
- const {coord,altitude,key,trees,blocks}=s;
- const overview=key==='crimea',groups=s.groups={},pi=Math.PI;
- let seed=127;
+ const {coord,sites}=s;
+ const groups=s.groups={},pi=Math.PI;
+ let seed;
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const pick=arr=>arr[Math.floor(rnd()*arr.length)];
- const limestone=0xffe6c1,ivory=0xfff2d6,plaster=0xeedbb9,rail=0x9c9b8b,
-       bronze=0x95623c,glass=0x183744,blue=0x204763,green=0x4c6324;
- const crowns=[0x3c5723,0x596c2d,0x74813c,0x354a21,0x637437,0x82853a,0x33481f];
- let pivot=null,anchor=null,lod=0;
+ const limestone=0xffe6c1,ivory=0xfff2d6,bronze=0x95623c,glass=0x183744,blue=0x204763;
+ let pivot,siteId,lod=0;
  function add(shape,x,y,z,w,d,h,color,angle=0,kind=0){
-  // A close camera can skip the city beyond its haze and shadow range.
-  let zone=0;
-  if(!overview){
-    zone=1;
-    const pos=pivot||anchor;
-    for(let i=0;i<projects.length;i++){
-     const d=projects[i].pos;
-     if(Math.abs((pos?pos[0]:x)-d[0])<1460&&Math.abs((pos?pos[1]:y)-d[1])<1460){
-       zone=2+i;break;
-     }
-    }
-  }
-  const k=(pivot?2:1)+'/'+shape+'/'+lod+'/'+zone;
-  (groups[k]??=[]).push(x,y,z+h*.5,w,d,h,(color>>16)/255,(color>>8&255)/255,(color&255)/255,kind,Math.cos(angle),Math.sin(angle),...(pivot||anchor||[0,0,0]));
+  const k='2/'+shape+'/'+lod+'/'+siteId;
+  (groups[k]??=[]).push(x,y,z+h*.5,w,d,h,(color>>16)/255,(color>>8&255)/255,(color&255)/255,kind,Math.cos(angle),Math.sin(angle),...pivot);
  }
- const box=(...a)=>add('box',...a);
  const accents=[0xc9d2b5,0xa9b8a4,0xcac288,0xa9b687,0x939d75,0xc4ca97,0xe3d39c];
  function plant(draw,x,y,z,h,species,rich=true){
-  if(!pivot)anchor=[x,y,z];
-  if(!pivot&&roadway(x,y))return;
   const cypress=species===12,palm=species===13,pine=species===10;
   const w=h*(cypress?.24:palm?.68:pine?1.12:.9)*(.87+.25*rnd());
   const a=rnd()*pi*2,tall=palm?.76:cypress?.095:pine?.52:.32;
@@ -94,103 +77,7 @@ self.BarnAtlasModels = function(s) {
   }
   for(let i=0;i<3;i++)draw('bough',x,y,z+h*(pine?.69:.58),w*.53,w*.76,h*(pine?.39:.49),color,a+i*2.094,species);
  }
- function tree(x,y,z,r,pine=false){
-  if(overview){
-   const c=pick(crowns);
-   add(pine?'pine':'leaf',x,y,z-.14*r,pine?r*.5:r,pine?r*.5:r,pine?r*2.18:r*1.08,c,rnd()*pi,3);
-   return;
-  }
-  const near=projects.some(p=>Math.hypot(x-p.pos[0],y-p.pos[1])<430);
-  const before=anchor;
-  anchor=[x,y,z];
-  plant(add,x,y,z,r*(pine?1.18:.93),pine?12:rnd()>.49?11:10,near);
-  anchor=before;
- }
- function villa(x,y,w,d,h,a,z=altitude(x,y)){
-  if(overview){
-   box(x,y,z-h*.35,w,d,1.35*h,pick([ivory,plaster,limestone,0xefcd99,0xd4cca7]),a,1);
-   add('roof',x,y,z+h,w*1.08,d*1.08,Math.min(w,d)*.29,pick([0x994a28,0xca6538,0xab5532,0xce8350,0x987758]),a,4);
-   return;
-  }
-  if(d>w){[w,d]=[d,w];a+=pi*.5;}
-  const tall=Math.max(2,Math.round(h/3.18))*3.18;
-  const color=pick([0xe6ddce,0xd5c8ae,0xc9b699,0xebe4d9,0xcabda6,0xc5aea1]);
-  const roof=pick([0x8c5847,0xb1694b,0x785247,0x81645a,0x544d4d,0x655b55,0xad6d53]);
-  const slope=Math.min(d*.24,4.2);
-  box(x,y,z-4,w,d,tall+4,color,a,1);
-  box(x,y,z+tall-.3,w+.77,d+.77,.36,0xb6a997,a);
-  add(w/d>1.3?'hip':'roof',x,y,z+tall,w+1,d+1,slope,roof,a,4);
-  if(projects.some(p=>Math.hypot(x-p.pos[0],y-p.pos[1])<760)){
-   const place=(u,v,...args)=>box(x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a),...args);
-   const at=z+tall+slope;
-   place(.21*w,.17*d,at-slope,1.03,.82,slope+.48,plaster,a);
-   place(.21*w,.17*d,at+.45,1.25,1.03,.18,0x7d685f,a);
-   for(let k=1;k<tall/3.18;k++)for(const side of [-1,1]){
-    const v=side*(d/2+.63),u=-w*.15;
-    place(u,v,z+k*3.18,w*.53,1.42,.23,color,a);
-    place(u,v+.64*side,z+k*3.18+.21,w*.53,.09,.79,0x544e41,a,8);
-    place(u,v+.64*side,z+k*3.18+.99,w*.53,.1,.091,0x443928,a);
-   }
-   for(let k=0;k<3;k++){
-    const t=a+k*2.29,r=Math.max(w,d)*(.73+.35*rnd());
-    const xx=x+r*Math.cos(t),yy=y+r*Math.sin(t);
-    if(!inside(xx,yy))tree(xx,yy,altitude(xx,yy),6+rnd()*8,rnd()<.16);
-   }
-  }
- }
- function fortress(x,y,m){
-  const line=[[-5,-.35],[-3.4,.15],[-1.85,1.12],[0,1.15],[1.42,.09],[3,-.17],[4.2,-1.4]];
-  let prev;
-  for(const [a,b] of line){
-   const u=x+a*m,v=y+b*m,z=altitude(u,v);
-   box(u,v,z-1.6*m,m,m,3.8*m,0xdfb57b,0,1);
-   for(let i=-1;i<=1;i++)for(let j of [-1,1])box(u+i*m*.36,v+j*m*.4,z+2.2*m,m*.21,m*.21,.28*m,limestone);
-   if(prev){
-    const [px,py]=prev;
-    for(let i=0;i<8;i++){
-     const q=i/8,xx=u+(px-u)*q,yy=v+(py-v)*q;
-     box(xx,yy,altitude(xx,yy)-1.4*m,m*.55,m*.42,(i%2?2.45:2.6)*m,0xe7be86,Math.atan2(v-py,u-px));
-    }
-   }
-   prev=[u,v];
-  }
- }
- function mosque(x,y,r){
-  const z=altitude(x,y);
-  box(x,y,z-.5*r,r*2,r*1.8,r*1.5,limestone,0,1);
-  add('dome',x,y,z+r,r*1.65,r*1.65,r*.88,0x667474);
-  for(const a of [-1,1]){
-   add('pole',x+a*r,y,z-r*.4,.26*r,.26*r,r*3.1,plaster);
-   add('cone',x+a*r,y,z+r*2.7,r*.32,r*.32,r*.72,0x39464d);
-   add('pole',x+a*r,y,z+r*1.92,r*.38,r*.38,r*.13,ivory);
-  }
- }
- function yacht(lon,lat,r){
-  const [x,y]=coord(lon,lat);
-  if(!overview){
-    const t=-.28+(lon%1)*.52;
-    const boat=(shape,X,Y,Z,w,d,h,c,a=0,kind=0)=>{
-      add(shape,x+(X*Math.cos(t)-Y*Math.sin(t))*r,y+(X*Math.sin(t)+Y*Math.cos(t))*r,Z*r,w*r,d*r,h*r,c,t+a,kind);
-    };
-    boat('hull',0,0,-.045,1,.253,.139,0xe9e3d3);
-    boat('hull',0,0,.088,1.008,.26,.026,0xf6f2e7);
-    boat('hull',0,0,.114,.94,.228,.011,0xb08a62,0,7);
-    boat('box',-.061,0,.12,.48,.167,.056,0x354853);
-    boat('box',-.067,0,.178,.49,.193,.026,ivory);
-    boat('pole',.069,0,.121,.011,.011,1.053,0xd7d5be);
-    boat('box',-.174,0,.244,.49,.014,.011,0x5e4934);
-    boat('sail',-.177,0,.257,.47,.121,.886,0xfff8ea);
-    boat('jib',.239,0,.172,.31,.095,.85,0xf4eee2);
-    return;
-  }
-  box(x,y,0,r,.26*r,.12*r,ivory,-.2);
-  box(x,y,0,.026*r,.026*r,1.18*r,ivory);
-  for(let i=0;i<16;i++){
-   let f=1-i/16;box(x+.22*f*r,y-.04*f*r,(.22+i*.056)*r,r*.41*f,.037*r,.058*r,ivory,-.2);
-   if(i<11)box(x-.18*r*f,y+.04*r*f,(.22+i*.05)*r,r*.33*(1-i/11),.037*r,.054*r,plaster,-.2);
-  }
- }
- const projects=mapProjects.map((p,i)=>({...p,i,pos:coord(p.lon,p.lat)})).filter(p=>!overview&&Math.abs(p.pos[0])<s.sx*.42&&Math.abs(p.pos[1])<s.sy*.42);
+ const projects=mapProjects.map((p,i)=>({...p,i,pos:coord(p.lon,p.lat)})).filter(p=>Object.hasOwn(sites,p.slug));
  s.models=projects;
  // Exclude the paved surface from the planting plan. Each segment is indexed
  // into 25 metre cells so pruning does not depend on the total number of roads.
@@ -219,95 +106,12 @@ self.BarnAtlasModels = function(s) {
    });
  }
 
- const inside=(x,y)=>projects.some(p=>Math.hypot(p.pos[0]-x,p.pos[1]-y)<[71,84,116,132,67,86][p.i]);
- // Panoramas draw their own scenery. Skip the hidden geographic trees and
- // buildings, preserving the original plant layout for each residence.
- if(!s.sites)populateDistrict();
- function populateDistrict(){
- for(let i=0;i<trees.length;i+=2){
-  const x=trees[i]*(overview?10:1),y=trees[i+1]*(overview?10:1);
-  if(!inside(x,y)){
-    const z=altitude(x,y);
-    tree(x,y,z,overview?410+rnd()*748:7+10*rnd(),rnd()<.22);
-    if(!overview&&z>3&&i%4===0){
-     const n=key==='yalta'?4:2;
-     for(let j=0;j<n;j++){
-      const u=x+(rnd()-.5)*53,v=y+(rnd()-.5)*53,h=altitude(u,v);
-      if(h>1&&!inside(u,v))plant(add,u,v,h,5.9+rnd()*10.74,rnd()>.54?10:11,false);
-     }
-    }
-   }
- }
- anchor=null;
- if(overview){
-  for(const [lon,lat,style] of [[33.3676,45.1905,0],[33.5983,45.134,1],[34.973,44.85,2],[34.165,44.495,3]]){
-   const [x,y]=coord(lon,lat);
-   for(let j=0;j<12;j++){
-    const u=x+(j-6)*1840;
-    add('pole',u,y-2300,-2600,4450,4300,2950,0xc3a470);
-   }
-   for(let j=0;j<90;j++){
-    const u=x+(rnd()-.5)*22200,v=y+(rnd()-.64)*6050;
-    tree(u,v,altitude(u,v),950+rnd()*1360,rnd()<.65);
-   }
-   for(let i=0;i<7;i++){
-    const u=x+(i-3)*3150,v=y-2680+Math.sin(i*2)*1390;
-    villa(u,v,2220+rnd()*490,1980,2150+rnd()*2100,.32-.17*rnd());
-   }
-   if(style===0)mosque(x-8400,y,2190);
-   if(style===2)fortress(x-10700,y+700,1590);
-  }
-  yacht(33.05,44.94,2800);yacht(35.1,44.68,2600);yacht(34.56,44.35,3000);
- } else {
-  for(let i=0;i<blocks.length;i+=6){
-   let [x,y,w,d,h,a]=blocks.subarray(i,i+6);
-   if(inside(x,y)||projects.some(p=>Math.hypot(p.pos[0]-x,p.pos[1]-y)<125+Math.max(w,d)*.58))continue;
-   h=Math.min(40,Math.max(6,h))*1.17;
-   const z=altitude(x,y);
-   anchor=[x,y,z];
-   if(h<21&&Math.max(w,d)<42)villa(x,y,w,d,h,a*.001,z);
-   else {
-    box(x,y,z-8,w,d,h+8,pick([plaster,ivory,0xd5b899,0xe9ceb1]),a*.001,1);
-    box(x,y,z+h,w+.94,d+.94,.57,0xe3dbcd,a*.001);
-    box(x,y,z+h+.52,w*.48,d*.67,1.53,0xb4a794,a*.001,16);
-   }
-   anchor=null;
-   {
-    const u=x+w*.6,v=y-d*.48;
-    if(!inside(u,v))tree(u,v,altitude(u,v),9+rnd()*10,rnd()<.48);
-   }
-  }
-  if(key==='sudak'){
-   fortress(...coord(34.956667,44.8425),38);
-   yacht(34.978,44.832,74);yacht(34.967,44.834,46);
-  }
-  if(key==='evpatoria'){
-   mosque(...coord(33.37722,45.19583),48);
-   yacht(33.384,45.182,114);yacht(33.355,45.171,88);
-  }
-  if(key==='yalta'){
-   yacht(34.194,44.494,92);yacht(34.219,44.5,48);
-   const [gx,gy]=coord(34.2324,44.5111);
-   for(let i=0;i<580;i++){
-    const x=gx+(rnd()-.5)*535,y=gy+(rnd()-.5)*490;
-    tree(x,y,altitude(x,y),8+rnd()*12,rnd()<.5);
-   }
-  }
-  if(key==='saki'){
-   const [px,py]=coord(33.59722,45.12556);
-   for(let i=0;i<415;i++){
-    const x=px+(rnd()-.5)*580,y=py+(rnd()-.5)*390;
-    tree(x,y,altitude(x,y),12+rnd()*16,rnd()<.19);
-   }
-   yacht(33.526,45.103,96);
-  }
- }
- }
  function residence(p){
-  const site=s.sites?.[p.slug];
-  if(site)seed=site[0];
-  const [X,Y]=p.pos,Z=site?site[1]:altitude(X,Y)+1;
-  pivot=[X,Y,Z];p.z=Z;
+  siteId=p.slug;
+  const [initialSeed,Z]=sites[siteId];
+  seed=initialSeed;
+  const [X,Y]=p.pos;
+  pivot=[X,Y,Z];
   const bearing=[.06,.12,-.98,-.25,.04,.21][p.i],cs=Math.cos(bearing),sn=Math.sin(bearing);
   function put(shape,x,y,z,w,d,h,c,a=0,kind=0){
    add(shape,X+cs*x-sn*y,Y+sn*x+cs*y,Z+z,w,d,h,c,bearing+a,kind);
@@ -679,30 +483,6 @@ self.BarnAtlasModels = function(s) {
    const id=j+p.i*3;
    window.BarnPedestrian(put,x,y,p.i===1&&Math.abs(x)<8?.46:.2,2.51*j+.7,1+.053*Math.sin(id*19),id);
   });
-  pivot=null;
-  if(site)return;
-  // Plant intermittent avenues along mapped streets. Keep the driveways open.
-  for(const [width,...pts] of window.BarnStreets?.[p.slug]||[]){
-   if(width<4)continue;
-   for(let j=2;j<pts.length;j+=2){
-    const dx=pts[j]-pts[j-2],dy=pts[j+1]-pts[j-1],len=Math.hypot(dx,dy);
-    for(let t=6;t<len;t+=10+rnd()*5){
-     const side=(width*.5+3.2)*(rnd()<.5?1:-1);
-     const x=X+pts[j-2]+(dx*t-dy*side)/len,y=Y-pts[j-1]-(dy*t+dx*side)/len;
-     if(inside(x,y)||Math.hypot(x-X,y-Y)>393)continue;
-     const z=altitude(x,y);
-     if(z>.5)plant(add,x,y,z,5+rnd()*4.45,pick([10,11,11,12]),false);
-    }
-   }
-  }
-  anchor=null;
-  for(let i=0;i<(key==='yalta'?710:274);i++){
-   const a=rnd()*2*pi,r=[54,73,99,97,46,74][p.i]+rnd()**1.7*(key==='yalta'?98:57);
-   const x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r;
-   const z=altitude(x,y);
-   if(z>1&&r>[52,63,92,96,44,69][p.i])tree(x,y,z,6+rnd()*9,i%5===0);
-  }
-
  }
  projects.forEach(residence);
  for(const [k,v] of Object.entries(groups))groups[k]=new Float32Array(v);

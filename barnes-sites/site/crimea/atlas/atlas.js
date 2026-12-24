@@ -59,57 +59,26 @@
  try{ render=BarnAtlasGL.create(canvas); }
  catch(err){console.warn('2D Atlas',err);render=null;}
  function message(t=''){status.hidden=!t;status.textContent=t;}
- const cache=new Map(),resolvers=new Map();
+ const cache=new Map();
  const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2;
- const geographicViews=new Set();
- window.BarnAtlasData=data=>resolvers.get(data.key)?.(data);
- function load(key,geographic=false){
+ function load(key){
   if(cache.has(key))return cache.get(key);
-  const source=geographic||key==='crimea'?loadMap(key):BarnAtlasGL.prepareCity(key);
-  if(geographic)geographicViews.add(key);
+  const source=key==='crimea'?loadOverview():BarnAtlasGL.prepareCity(key);
   const task=source.catch(err=>{
-    if(cache.get(key)===task){cache.delete(key);geographicViews.delete(key);}
+    if(cache.get(key)===task)cache.delete(key);
     throw err;
   });
   cache.set(key,task);return task;
  }
- async function destination(key){
-  try{return await load(key);}
-  catch(err){
-   if(key==='crimea')throw err;
-   // Only an explicit visit may fall back to the full geographic scene.
-   console.warn('Using geographic view',err);
-   return load(key,true);
-  }
- }
- function loadMap(key){
+ function loadOverview(){
   return new Promise((resolve,reject)=>{
     const node=make('script','',document.head);
-    const timer=setTimeout(()=>fail(),24000);
-    function done(){clearTimeout(timer);node.remove();resolvers.delete(key);}
-    function fail(){done();reject(Error(key));}
-    resolvers.set(key,data=>{done();resolve(BarnAtlasGL.prepare(data));});
-    node.onerror=fail;node.src='atlas/'+key+'.js';
+    const timer=setTimeout(fail,24000);
+    function done(){clearTimeout(timer);node.onload=node.onerror=null;node.remove();delete window.BarnAtlasData;}
+    function fail(){done();reject(Error('Crimea overview'));}
+    window.BarnAtlasData=data=>{done();resolve(BarnAtlasGL.prepare(data));};
+    node.onerror=node.onload=fail;node.src='atlas/crimea.js';
   });
- }
- const loadingGround=new Set();
- window.BarnGround=async(slug,encoded)=>{
-  const raw=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-  const image=await createImageBitmap(new Blob([raw],{type:'image/webp'}));
-  const key=dest(mapProjects.find(p=>p.slug===slug));
-  const data=await cache.get(key);
-  loadingGround.delete(slug);
-  if(!data){image.close();return;}
-  data.models.find(p=>p.slug===slug).image=image;
-  if(scene===data)schedule();
- };
- function patch(model){
-  if(model.image||loadingGround.has(model.slug))return;
-  loadingGround.add(model.slug);
-  const el=make('script','',document.head);
-  el.onload=()=>el.remove();
-  el.onerror=()=>{el.remove();loadingGround.delete(model.slug);};
-  el.src='atlas/'+model.slug+'.js';
  }
  const bar=make('div','ba-location',screen);
  const back=make('button','ba-back',screen,'←  К карте Крыма');
@@ -125,7 +94,6 @@
    <path class="ba-finger" d="M11.8 23.7V11a2.25 2.25 0 1 1 4.5 0v8.1-2.2a2.25 2.25 0 0 1 4.5 0v2.8-1.6a2.25 2.25 0 1 1 4.5 0v2.6-1a2.25 2.25 0 1 1 4.5 0v4.6c0 3.2-1.5 6.9-3.5 9.5H14.6l-8.3-10a2.4 2.4 0 0 1 3.4-3.3Z"/>
  </svg><span>Нажмите на город или проект</span>`;
 
- const ring=make('div','ba-mark',layer);
  const placeDot=make('i','ba-point-location',layer);
  placeDot.hidden=true;
  const pop=make('article','ba-popup',screen);pop.hidden=true;pop.setAttribute('aria-live','polite');
@@ -206,20 +174,12 @@
    const span=Math.max(338000*width/Math.max(213,width-(low?Math.min(435,width*.49):176)),182000*width/Math.max(140,height-(low?120:Math.min(height*.35,354))));
    return {x:0,y:-8000,z:0,pitch:30,yaw:0,span,offset:low?-.055:.038};
   }
-  if(scene.vista){
-    const v=scene.vista;
-    const {key,unit}=v,dx=key==='sudak'?(m?-34:-64):key==='yalta'?16:0;
-    const orbit={sudak:-13,yalta:-9,saki:7,evpatoria:-6}[key];
-    const x=v.cx+unit*dx,y=v.cy;
-    return {x,y,z:0,detail:0,elevation:23+Math.min(14,v.at(x,y)),pitch:v.pitch-(m?10:key==='sudak'?2:0),
-            yaw:v.yaw+orbit*(m?.52:1),span:v.w*(m?(key==='saki'?.81:key==='sudak'?.946:.911):.987),offset:height<=405?-.126:m?-.037:-.065};
-  }
-  const [lon,lat,w,yaw,pitch]={
-    evpatoria:[33.369,45.189,11800,-7,54],saki:[33.568,45.118,9500,-26,49],
-    sudak:[34.9775,44.8389,4800,5,57],yalta:[34.201,44.5021,6900,-12,56]
-  }[scene.key];
-  const [x,y]=scene.coord(lon,lat);
-  return {x,y,z:0,detail:0,elevation:0,pitch:m?pitch-7:pitch,yaw:yaw,span:w*(m?(scene.key==='evpatoria'?1.06:.93):.98),offset:m?-.025:-.09};
+  const v=scene.vista;
+  const {key,unit}=v,dx=key==='sudak'?(m?-34:-64):key==='yalta'?16:0;
+  const orbit={sudak:-13,yalta:-9,saki:7,evpatoria:-6}[key];
+  const x=v.cx+unit*dx,y=v.cy;
+  return {x,y,z:0,detail:0,elevation:23+Math.min(14,v.at(x,y)),pitch:v.pitch-(m?10:key==='sudak'?2:0),
+          yaw:v.yaw+orbit*(m?.52:1),span:v.w*(m?(key==='saki'?.81:key==='sudak'?.946:.911):.987),offset:height<=405?-.126:m?-.037:-.065};
  }
  function targetModel(p){
   const [x,y]=p.pos;
@@ -227,8 +187,8 @@
   const pitch=small?55:[64,68,67,62,69,65][p.i];
   const yaw=(small?[-6,-4,-44,-8,-20,22]:[-8,-5,-40,-4,-23,27])[p.i];
   // Match the exact transform used by the city's building shader.
-  const d=scene.vista,scale=d?d.scale*d.unit:1,z=p.top*(small?.38:.396);
-  const elevation=d?d.pads[scene.models.indexOf(p)][0]+z*d.scale:0;
+  const d=scene.vista,scale=d.scale*d.unit,z=p.top*(small?.38:.396);
+  const elevation=d.pads[scene.models.indexOf(p)][0]+z*d.scale;
   return {x,y,z,detail:1,elevation,pitch,yaw,span:span*scale,offset:small?-.01:-.045};
  }
  const dest=p=>routes[p.slug];
@@ -394,7 +354,6 @@
   for(const el of [bar,back,sheet,$('.cr-map-tools'),$('.atlas-camera-controls'),$('.cr-map-bottom'),subnav,hint]){
    const r=el.getBoundingClientRect();if(r.width&&r.height)rect(r.left-bounds.left,r.top-bounds.top,r.width,r.height);
   }
-  ring.hidden=true;
   if(main)layoutOverview();else for(const label of seaLabels)label.node.hidden=true;
   if(!main&&show&&ratio<3)for(const o of pois){
    if(o.scene!==scene.key||!['juma-jami','saki-lake','sudak-fortress','nikita-garden'].includes(o.id))continue;
@@ -426,10 +385,6 @@
     const [rx,ry]=at(m.p.lon,m.p.lat);const extent=focused?Math.min(width*.26,278):(small?30:70);
     rect(rx-extent,ry-extent*.55,extent*2,extent*1.1);
     rect(rx-13,ry-(small?67:115),26,small?67:115);
-   }
-   if(model&&focused&&visible(pos)){
-    const [x,y]=at(m.p.lon,m.p.lat);
-    ring.hidden=false;placeNode(ring,x,y);
    }
   }
   const priority=['sudak-fortress','juma-jami','saki-lake','nikita-garden','yalta-promenade','alchak-beach','saki-park','moynaki'];
@@ -476,7 +431,6 @@
  function paint(){
   if(!scene)return;
   vp=camera(state);
-  if(!scene.vista&&vp.dist<2200)for(const model of scene.models)if(Math.hypot(model.pos[0]-state.x,model.pos[1]-state.y)<930)patch(model);
   render(scene,vp,reduced.matches?0:performance.now());labels();
  }
  function sizeOverview(){
@@ -585,20 +539,8 @@
   fade.onfinish=fade.oncancel=()=>cover.remove();
  }
  function releaseCities(old,key){
-  if(!small)return;
-  for(const [id,promise] of cache){
-   if(id==='crimea'||id===key||id===old.key)continue;
-   // Keep compact panoramas and pending loads. The geographic fallback
-   // has its own large imagery and must still be released on mobile.
-   if(!lowMemory&&!geographicViews.has(id))continue;
-   geographicViews.delete(id);
-   cache.delete(id);
-   promise.then(data=>{
-    if(scene===data)return;
-    data.image?.close();
-    for(const p of data.models){p.image?.close();loadingGround.delete(p.slug);}
-   },()=>{});
-  }
+  if(!small||!lowMemory)return;
+  for(const id of cache.keys())if(id!=='crimea'&&id!==key&&id!==old.key)cache.delete(id);
  }
  async function change(key,model=null,read=false){
   const token=++epoch;
@@ -612,7 +554,13 @@
    const note=setTimeout(()=>{if(valid())message('Загружаем рельеф · '+names[key]);},650);
    let cover;
    try{
-    const next=await destination(key);
+    // Retry an interrupted download once, using the same panorama.
+    let next;
+    try{next=await load(key);}
+    catch(err){
+     if(!valid()||key==='crimea')throw err;
+     next=await load(key);
+    }
     if(!valid())return;
     cover=snapshot();
     scene=next;activeModel=null;
@@ -623,8 +571,9 @@
    }catch(err){
     cover?.remove();
     if(valid()){
-     console.error(err);scene=old;activeModel=null;state=home();sync();paint();
-     message('Не удалось загрузить город. Попробуйте ещё раз.');
+     console.warn('Panorama unavailable',err);scene=old;activeModel=null;directory.hidden=city();state=home();sync();paint();
+     if(model)showResidence(model);
+     else message('Не удалось загрузить город. Попробуйте ещё раз.');
     }
     return;
    }finally{clearTimeout(note);}
@@ -640,7 +589,6 @@
    }
    return;
   }
-  if(!scene.vista)patch(target);
   if(read&&activeModel===target&&vp.detail>.99){
    showResidence(selected);return;
   }
@@ -678,8 +626,8 @@
    if(city()){
     activeModel=null;sync();
     const base=home();
-    const elevation=scene.vista?scene.vista.at(x,y):0;
-    const span=Math.min(base.span,Math.max(2900,(scene.vista?.w||0)*.46));
+    const elevation=scene.vista.at(x,y);
+    const span=Math.min(base.span,Math.max(2900,scene.vista.w*.46));
     const ok=await fly({...base,x,y,elevation,offset:-.24,span},620);
     if(!ok)return;
    }
@@ -767,7 +715,7 @@
   let hit=null,best=1;
   for(const p of scene.models){
    const [x,y]=at(p.lon,p.lat,p.top*vp.scale*.48);
-   const scale=vp.scenic>.5?vp.vistaScale*scene.vista.unit:vp.scale;
+   const scale=vp.vistaScale*scene.vista.unit;
    const pixels=vp.f*scale/vp.dist;
    const r=clamp([62,77,101,110,56,86][p.i]*pixels,small?34:51,width*.33);
    const d=Math.hypot((px-x)/r,(py-y)/Math.max(r*.76,p.top*pixels*.64,42));
