@@ -23,7 +23,7 @@ window.BarnVista=async function(s,unpack,bytes){
  const data=new Promise((resolve,reject)=>{
   const el=document.createElement('script');
   const end=()=>{el.remove();waiting.delete(s.key);};
-  el.src='atlas/vista-'+s.key+'.js';
+  el.src='atlas/vista-'+s.key+'.js?v=coast-2';
   waiting.set(s.key,x=>{end();resolve(x);});
   el.onerror=()=>{end();reject(Error(s.key));};
   document.head.append(el);
@@ -46,6 +46,16 @@ window.BarnVista=async function(s,unpack,bytes){
  const lake=(x,y)=>value(salt,x,y)-122;
  const shore=x=>{const u=clip((x-x0)/step,0,nx-1.0001);return .1*mix(coast[u|0],coast[(u|0)+1],u%1);};
  const at=(x,y)=>z(...local(x,y));
+ // Project waterfront icons onto the illustrated shoreline at their local
+ // east-west coordinate. Site coordinates and measured distances use WGS84.
+ const beachOffsets={'lazurny-beach':9,'yalta-beach':7,'alchak-beach':6,
+   'yalta-promenade':26,'gorkogo':26};
+ function landmark(id,point){
+   const offset=beachOffsets[id];
+   if(offset===undefined)return point;
+   const [u]=local(...point),v=shore(u)+offset;
+   return [cx+unit*(u*cs-v*sn),cy+unit*(u*sn+v*cs)];
+ }
  const verts=new Float32Array((nx+2)*(ny+2)*6),indices=new Uint32Array((nx+1)*(ny+1)*6);
  let k=0,t=0;
  for(let j=-1;j<=ny;j++)for(let i=-1;i<=nx;i++){
@@ -60,7 +70,7 @@ window.BarnVista=async function(s,unpack,bytes){
   }
  }
  const groups={};
- const look=s.vista={...d,relief:null,coast:null,lakes:null,rock:null,at,z,local,images,verts,indices,groups};
+ const look=s.vista={...d,relief:null,coast:null,lakes:null,rock:null,at,z,local,landmark,images,verts,indices,groups};
  let seed=7181;
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const pick=arr=>arr[Math.floor(rnd()*arr.length)];
@@ -139,33 +149,60 @@ window.BarnVista=async function(s,unpack,bytes){
     B('box',14.4,v,3,9.3,3.99,.45,ivory,-.27);
    }
  }
- // Each vessel, its sails and wake share a rigid transform. Route axes
- // are local to the shoreline and stay seaward of piers and breakwaters.
+ // Hull, fittings and sails turn as one. The water shader receives the
+ // same position and tangent, plus signed curvature for the foam.
  const fleet=[],poses=new Float32Array(8);
+ look.tracks=new Float32Array(8);
+ look.wakeTurn=new Float32Array(2);
  look.sailing=seconds=>{
-   fleet.forEach(({rx,ry,speed,a},i)=>{
-    const t=seconds*speed/Math.abs(rx),dx=rx*sin(t),dy=ry*(cos(t)-1);
-    const turn=Math.atan2(-ry*sin(t),rx*cos(t))-a;
-    poses.set([dx,dy,cos(turn),sin(turn)],4*i);
+   fleet.forEach(({x,y,r,rx,ry,speed},i)=>{
+    const t=seconds*speed/abs(rx);
+    const dx=rx*sin(t),dy=ry*(cos(t)-1);
+    const vx=rx*cos(t),vy=-ry*sin(t);
+    const length=Math.hypot(vx,vy);
+    const ca=vx/length,sa=vy/length;
+    poses.set([dx,dy,ca,sa],4*i);
+    look.tracks.set([x+dx,y+dy,r*ca,r*sa],4*i);
+    look.wakeTurn[i]=-r*rx*ry/(length*length*length);
    });
    return poses;
  };
- function yacht(x,y,r,a,rx,ry,speed){
-   motion=[x,y,fleet.push({rx,ry,speed,a})];
-   const B=part(x,y,0,a);
-   function draw(shape,u,v,h,w,d,l,c,k=0){B(shape,u*r,v*r,h*r,w*r,d*r,l*r,c,0,k);}
-   draw('hull',0,0,-.05,1,.264,.141,ivory);
-   draw('hull',0,0,.075,1.01,.26,.022,0x204353);
-   draw('hull',0,0,.101,.98,.263,.029,ivory);
-   draw('box',-.05,0,.12,.43,.192,.07,0x33444d);
-   draw('box',-.05,0,.19,.49,.21,.03,ivory);
-   draw('pole',.07,0,.12,.013,.013,1.18,metal);
-   draw('box',-.178,0,.245,.496,.019,.016,teak);
-   draw('sail',-.177,0,.26,.46,.149,1.01,0xfff9f0);
-   draw('jib',.238,0,.16,.31,.141,1.02,0xfff5df);
-   for(let j=0;j<71;j++){
-    const t=j/71;
-    for(const dir of [-1,1])draw('box',-.43-t*1.37,dir*(.077+t*.21+.089*rnd()),.006,.01+rnd()*.066,.006+rnd()*.042,.003,pick([0x59adaf,0x8bc4c1,0xbedad2]),20);
+ function yacht(x,y,r,rx,ry,speed){
+   const motor=fleet.length===1;
+   motion=[x,y,fleet.push({x,y,r,rx,ry,speed})];
+   const B=part(x,y,0);
+   function draw(shape,u,v,h,w,d,l,c,k=23){
+    B(shape,u*r,v*r,h*r,w*r,d*r,l*r,c,0,k);
+   }
+   const pearl=0xfffaf0,glass=0x203f50,navy=0x142f41;
+   draw('hull',0,0,-.045,1,.265,.123,navy);
+   draw('hull',0,0,.062,1.008,.268,.044,pearl);
+   draw('hull',0,0,.105,.982,.254,.015,0xcd9d6c);
+   draw('box',-.494,0,.041,.092,.183,.022,teak,7);
+   for(const side of [-1,1]){
+    draw('box',-.156,.118*side,.125,.64,.008,.008,pearl);
+    for(let i=0;i<5;i++)draw('pole',.154-i*.148,.118*side,.107,.006,.006,.023,pearl);
+    draw('box',-.169,.133*side,.078,.395,.009,.019,glass);
+   }
+   if(motor){
+    draw('hull',-.056,0,.117,.658,.218,.088,pearl);
+    draw('hull',-.052,0,.192,.61,.215,.062,glass);
+    draw('hull',-.096,0,.254,.603,.221,.028,pearl);
+    draw('hull',-.073,0,.282,.302,.172,.051,glass);
+    draw('hull',-.119,0,.333,.341,.181,.026,pearl);
+    draw('box',.337,0,.128,.148,.154,.034,0xe7d5ba);
+    draw('pole',-.162,0,.35,.018,.018,.105,pearl);
+    draw('oval',-.162,0,.411,.086,.055,.048,pearl);
+   }else{
+    draw('hull',-.064,0,.12,.513,.199,.037,pearl);
+    draw('hull',-.07,0,.155,.454,.19,.05,glass);
+    draw('hull',-.077,0,.202,.448,.188,.021,pearl);
+    draw('box',-.362,0,.123,.131,.148,.032,0x956a46,7);
+    draw('pole',.048,0,.124,.012,.012,1.129,pearl);
+    draw('box',-.187,0,.241,.494,.014,.017,navy);
+    draw('sail',-.193,0,.262,.46,.172,.964,0xfffcf4,22);
+    draw('jib',.278,0,.171,.414,.134,.984,0xf9eed7,22);
+    draw('box',-.008,0,1.216,.108,.007,.034,0x964739);
    }
    motion=[0,0,0];
  }
@@ -235,14 +272,14 @@ window.BarnVista=async function(s,unpack,bytes){
    breakwater(166,-148,-.26,23,23);breakwater(284,-170,.32,17,14);
    breakwater(563,-102,-.11,21,21);breakwater(-616,-293,.41,18,11);
    gazebo(-159,shore(-159)+23,10,17);
-   yacht(364,-342,49,-.41,-169,95,9.3);yacht(-151,-361,27,.56,139,92,7.1);
+   yacht(318,-298,53,-148,93,8.2);yacht(-126,-305,39,132,88,9.8);
  }else if(fort){
    pier(-239,shore(-239)+24,-.26,75,9,false);
    pier(49,shore(49)+25,.09,68,7,false);
    pier(316,shore(316)+28,.29,71,7,false);
    breakwater(-548,-289,.37,31,23);breakwater(391,-221,-.48,28,21);
    breakwater(548,-271,.26,17,23);breakwater(472,-329,.04,9,10);
-   yacht(183,-337,49,.46,-142,105,8.4);yacht(-317,-353,24,-.41,114,81,6.7);
+   yacht(167,-305,53,-137,91,7.8);yacht(-262,-329,39,94,77,9.1);
  }else if(west){
    pier(-376,shore(-376)+18,-.21,88,10);pier(-296,shore(-296)+23,-.33,122,10);pier(277,shore(277)+19,.27,81,8,false);
    pier(-196,shore(-196)+19,-.216,139,17,false);
@@ -251,10 +288,10 @@ window.BarnVista=async function(s,unpack,bytes){
    gazebo(-231,-370,4.82,14);
    post(-199,-365,-2,19,7,trav);post(-199,-365,5,11,15,ivory);
    post(-199,-365,20,13,2,metal);post(-199,-365,22,8,7,roof);add('cone',-199,-365,29,12,12,4,0xa74128);
-   yacht(194,-321,54,-.48,-138,94,9.8);yacht(443,-244,24,-.26,101,79,6.7);
+   yacht(172,-315,54,-125,91,8.3);yacht(419,-227,40,103,71,9.2);
  }else{
    pier(155,shore(155)+16,-.21,79,9,false);
-   yacht(-366,-373,53,-.42,161,96,9.1);yacht(29,-431,24,.27,-101,78,7.3);
+   yacht(-289,-370,53,112,85,7.7);yacht(-22,-400,38,-80,74,8.7);
  }
  if(fort){
    // Weathered spurs below the citadel and the cape.

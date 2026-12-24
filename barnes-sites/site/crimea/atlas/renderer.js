@@ -113,6 +113,8 @@ in vec3 world,nrm,local,sizeV,shadowCoord;
 in vec4 material;
 in float depth; in vec3 branchUV; flat in vec2 idV;
 uniform float vista,palette;
+uniform vec4 tracks[2];
+uniform vec2 wakeTurn;
 uniform sampler2D limeMap,woods;
 uniform sampler2D foliage,finishes,glazing,streets;
 uniform vec4 camera;
@@ -172,27 +174,95 @@ vec3 cliff(vec3 p,vec3 n,float sh){
  rock*=vec3(.46,.555,.661)+vec3(.933,.765,.549)*sun*(.17+.83*sh);
  return rock*(1.+.29*fault);
 }
+// The wake is sampled in hull lengths along the current sailing tangent.
+vec3 boatWater(vec3 color,vec2 xy,vec4 track,float curvature,float chop){
+ vec2 delta=xy-track.xy;
+ float length2=dot(track.zw,track.zw);
+ if(dot(delta,delta)>length2*6.25)return color;
+ vec2 aft=vec2(-dot(delta,track.zw),dot(delta,vec2(-track.w,track.z)))/length2;
+ float trail=max(0.,aft.x-.23);
+ float wakeY=abs(aft.y-.5*curvature*trail*trail+chop*(.025+trail*.084));
+ float envelope=smoothstep(-.52,-.24,aft.x)*(1.-smoothstep(.42,2.4,aft.x));
+ float diverge=.098+.262*trail;
+ float waveWidth=.034+.049*trail;
+ float bow=1.-smoothstep(0.,waveWidth,abs(wakeY-diverge));
+ float churn=(1.-smoothstep(.036,.16+trail*.066,wakeY))*smoothstep(.25,.58,trail);
+ float spray=rand2(xy*.56+vec2(.26*tt,-tt*.57));
+ float foam=(bow*.81+churn*.54)*envelope*clamp(.65+spray+.95*chop,.07,1.);
+ float shade=1.-smoothstep(.25,.73,length(vec2(aft.x+.036,(aft.y-.04+chop*.06)*2.7)));
+ color*=1.-.52*shade;
+ color+=vec3(.02,.16,.13)*envelope*(1.-smoothstep(0.,diverge,wakeY));
+ return mix(color,vec3(.90,.977,.956),foam);
+}
+
+vec3 coastalWater(vec3 p,float shore,float lake,float sh,float swell,float shoals){
+ vec2 xy=p.xy;
+ vec2 alongWind=mat2(.97,-.24,.24,.97)*xy;
+ vec2 wind=alongWind*vec2(.147,.564);
+ float surge=grit(wind*.21+vec2(.054,-.168)*tt+swell*.68);
+ float chop=rand2(wind+vec2(.09,-.54)*tt+surge*.94);
+ float crest=rand2(wind*vec2(2.48,2.01)-vec2(.27,.65)*tt+chop*.4);
+ float capillary=rand2(wind*vec2(4.4,5.6)+vec2(.365,-.46)*tt);
+ float slope=chop+.46*crest+.33*capillary;
+ float distanceInWater=max(0.,-shore+swell*10.+shoals*22.);
+ vec3 shallows=mix(vec3(.542,.78,.70),vec3(.088,.512,.531),smoothstep(.0,53.,distanceInWater));
+ vec3 ocean=mix(shallows,vec3(.038,.294,.376),smoothstep(16.,166.,distanceInWater));
+ ocean=mix(ocean,vec3(.035,.167,.256),smoothstep(117.,490.,distanceInWater));
+ if(lake>.5){
+   ocean=mix(vec3(.53,.726,.687),vec3(.151,.400,.434),smoothstep(2.,112.,distanceInWater));
+   if(palette<.5&&p.x>-306.){
+    vec3 salt=mix(vec3(.85,.613,.553),vec3(.597,.466,.47),smoothstep(25.,139.,distanceInWater));
+    ocean=mix(ocean,salt,clamp(.82+shoals*.6+swell*.14,.38,1.));
+   }
+ }
+ float shimmer=.31*surge+.23*slope+.18*swell+.22*shoals;
+ vec3 viewDir=normalize(center+eyeV*camera.z-p);
+ vec3 normal=normalize(vec3(.093*surge+.106*crest,.176*slope+.09*surge,1.));
+ float grazing=pow(1.-clamp(dot(viewDir,normal),0.,1.),3.);
+ float distanceFade=1.-smoothstep(1.02,1.97,depth/camera.z);
+ float strength=mix(1.,.51,lake);
+ ocean*=1.+shimmer*strength;
+ ocean=mix(ocean,vec3(.697,.863,.898),(.019+.42*grazing)*strength);
+ // Warm, broken highlights follow the water when the visitor turns the camera.
+ float sunlight=dot(reflect(-viewDir,normal),normalize(vec3(-.25,.84,.59)));
+ float glint=pow(max(0.,sunlight),62.);
+ float sparkle=smoothstep(.26,.556,slope+.36*surge);
+ ocean+=vec3(1.,.897,.718)*strength*distanceFade*(glint*(.063+.78*sparkle)+.142*sparkle*sparkle);
+ float shallow=1.-smoothstep(4.,78.,distanceInWater);
+ ocean+=vec3(.096,.117,.077)*shallow*smoothstep(.04,.31,shoals+surge*.64+swell*.33);
+ ocean*=mix(vec3(.31,.52,.57),vec3(1.),sh);
+ if(lake<.5){
+   float shorePhase=shore+3.1+surge*2.7+swell*3.2;
+   float wash=1.-smoothstep(.18,3.8,abs(shorePhase+1.23*sin(.86*tt+.064*xy.x)));
+   float breaker=1.-smoothstep(.16,2.69,abs(shorePhase+9.3-2.85*sin(.78*tt+.018*xy.x)));
+   float lace=clamp(.56+.9*chop+.68*surge+.8*capillary,0.,1.);
+   ocean=mix(ocean,vec3(.937,.97,.91),lace*(.86*wash+.373*breaker));
+   ocean=boatWater(ocean,xy,tracks[0],wakeTurn.x,slope);
+   ocean=boatWater(ocean,xy,tracks[1],wakeTurn.y,slope);
+ }
+ return ocean;
+}
 vec3 bay(vec3 p,vec3 field,float sh){
  vec2 xy=p.xy;
  float lake=step(field.y,field.x);
  float shore=min(field.x,field.y);
- vec2 q=vec2(.62*xy.x,1.87*xy.y)+.018*p.z;
- float drift=grit(xy*.052);
- float wave=grit(q*.29+vec2(tt*.074,tt*.193)+drift*1.35);
- float ripples=grit(q*1.56+tt*.4+drift*.51);
- float light=grit(q*.092+vec2(tt*.079,0.));
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+ float drift=grit(xy*.052);
+ float patches=grit(xy*.012+vec2(.31,1.3));
+ vec3 water=vec3(0.);
+ if(shore<3.)water=coastalWater(p,shore,lake,sh,drift,patches);
+ if(shore< -3.)return water;
+ float ripples=grit(xy*vec2(.75,1.4));
  float sun=clamp(dot(n,normalize(vec3(-.92,-.61,1.))),0.,1.);
  vec3 rock=cliff(p,n,sh);
  vec2 uv=xy+vec2(-.15,.84)*p.z;
- vec3 tree=texture(woods,uv*.0035+vec2(.09,.07)).rgb;
+ vec3 tree=texture(woods,uv*.0035+vec2(.09,.07)+.007*patches).rgb;
  vec3 farTree=texture(woods,vec2(uv.x,-uv.y)*.0019).rgb;
- float patches=grit(xy*.012+vec2(.31,1.3));
  float shadeRock=smoothstep(.22,.72,field.z*.788+1.-abs(n.z)+.49*drift+.16*patches);
  float ridge=smoothstep(45.,144.,p.z);
- vec3 pine=mix(tree,farTree,.45)*vec3(.85,.94,.93);
+ vec3 pine=mix(tree,farTree,clamp(.42+.51*patches,.18,.78))*vec3(.86,.95,.96);
  pine*=vec3(.366,.479,.601)+vec3(.982,.851,.561)*sun*(.22+.78*sh);
- vec3 meadow=vec3(.415,.435,.194)*(.86+.64*patches+.41*drift+.21*ripples);
+ vec3 meadow=vec3(.39,.443,.23)*(.86+.64*patches+.41*drift+.21*ripples);
  vec3 land=mix(meadow,mix(pine,rock,shadeRock),clamp(.53+ridge*.55+patches*.6,0.,1.));
  if(palette<1.5){
    vec2 f=mat2(.91,.42,-.42,.91)*xy*.0073;
@@ -201,33 +271,17 @@ vec3 bay(vec3 p,vec3 field,float sh){
    crops*=.83+.04*sin(f.y*35.)+.24*drift;
    land=mix(land,crops,.91*smoothstep(402.,817.,xy.y));
  }
- vec3 sand=vec3(.936,.805,.647)*(.94+.184*ripples+.13*drift);
+ float sandgrain=rand2(xy*vec2(.33,1.08));
+ vec3 sand=vec3(.96,.835,.695)*(.94+.123*ripples+.124*drift+.127*sandgrain);
  float border=palette>1.5?mix(18.,4.,field.z):32.;
  if(palette<1.5&&lake>.5)sand=vec3(.883,.78,.649);
  land=mix(sand,land,smoothstep(border*.73,border*1.56,shore+drift*8.));
  land*=mix(vec3(.539,.56,.655),vec3(1.),sh);
  if(p.z>140.)land=mix(land,mix(pine*.84,rock,shadeRock),smoothstep(140.,207.,p.z));
- float dist=max(.0,-shore+drift*16.+patches*29.);
- vec3 shallows=mix(vec3(.47,.697,.645),vec3(.137,.39,.436),smoothstep(0.,44.,dist));
- vec3 ocean=mix(shallows,vec3(.063,.224,.299),smoothstep(15.,143.,dist));
- ocean=mix(ocean,vec3(.04,.142,.206),smoothstep(119.,447.,dist));
- if(lake>.5){
-   ocean=mix(vec3(.46,.656,.625),vec3(.193,.414,.453),smoothstep(2.,112.,dist));
-   if(palette<.5&&p.x>-306.){
-    vec3 salt=mix(vec3(.858,.574,.509),vec3(.59,.433,.423),smoothstep(25.,139.,dist));
-    ocean=mix(ocean,salt,clamp(.76+patches*.62+drift*.174,.36,1.));
-   }
- }
- float glitter=pow(clamp((wave+.55*ripples+.26*light)*2.46,.0,1.13),9.);
- float path=.39+.087*sin(xy.x*.021+.33)+.059*drift;
- float glint=pow(max(.0,1.-abs(gl_FragCoord.x/viewport.x-path)),16.);
- ocean*=1.+wave*.27+.39*ripples+light*.18+patches*.2+drift*.18;
- ocean+=vec3(1.,.839,.567)*((.189+1.43*glint)*glitter+.057*glint);
- ocean*=mix(vec3(.34,.48,.56),vec3(1.),sh);
- float surf=1.-smoothstep(.0,3.8,abs(shore+2.7+wave*5.+sin(xy.x*.35+tt)*.84));
- ocean=mix(ocean,vec3(.919,.97,.89),clamp(surf*(.71+.97*ripples),0.,1.));
- float edge=smoothstep(-1.,1.1,shore+wave*2.7);
- return mix(ocean,land,edge);
+ float wet=1.-smoothstep(.4,6.8,shore+drift*4.);
+ land*=mix(vec3(1.),vec3(.76,.80,.83),wet);
+ float edge=smoothstep(-1.3,1.36,shore+drift*3.+.84*sin(.09*xy.x+tt));
+ return mix(water,land,edge);
 }
 void main(){
  float kind=floor(material.a+.5);
@@ -264,6 +318,15 @@ void main(){
    vec2 r=xy*vec2(.00033,.0016);
    float shimmer=grit(r+vec2(.015,.048)*tt)+.4*grit(r*3.1);
    float soft=1.-smoothstep(.0,.85,length(screen-vec2(.32,.68)));
+   // Fine relief and silk-like ripples at the scale of the peninsula.
+   float coast=smoothstep(.22,.46,surf.g)*sea;
+   float cloudLight=grit(xy*.000032+vec2(.009,-.007)*tt);
+   float trail=grit(vec2(r.x+.08*r.y,r.y)*1.63+vec2(-.024,.125)*tt);
+   float speck=pow(max(0.,2.2*(trail+.56*shimmer)),4.);
+   surf+=vec3(.012,.036,.042)*sea*(.56+.68*soft+cloudLight);
+   surf+=vec3(.004,.039,.037)*coast;
+   surf+=vec3(.127,.131,.115)*speck*soft*sea;
+   surf*=1.+.082*sea*cloudLight;
    float paper=hash(gl_FragCoord.xy)-.5;
    col=surf+vec3(.018,.031,.033)*soft*sea;
    col+=vec3(.013*paper+sea*.031*shimmer);
@@ -400,6 +463,16 @@ void main(){
        illumination=vec3(.51,.55,.63)+vec3(.68,.56,.45)*max(.0,dot(n,lightDir))*sh;
      } else if(kind==18.){
        col=cliff(world,nrm,sh);illumination=vec3(1.);
+     } else if(kind==22.){
+       // Both sides of the thin, stitched canvas transmit sunlight.
+       vec2 panel=local.xz/sizeV.xz+.5;
+       float seams=abs(fract(panel.y*6.8+.28*panel.x)-.5);
+       float hem=1.-smoothstep(.025,.079,min(panel.y,abs(panel.x-.48*panel.y)));
+       col=mix(col,vec3(.61,.55,.44),.27*hem+.105*smoothstep(.41,.5,seams));
+       illumination=vec3(.88,.896,.931)+.28*abs(dot(nrm,lightDir))+.045*grain;
+     } else if(kind==23.){
+       float edge=pow(1.-abs(dot(toEye,nrm)),2.);
+       illumination=vec3(.849,.863,.89)+.34*sun+.123*edge;
      } else if(kind==20.){
        col=material.rgb;illumination=vec3(1.14);
      } else if(kind==17.){
@@ -575,12 +648,15 @@ function primitive(type){
  }
  if(type==='sail'||type==='jib'){
    const point=(u,t)=>{
-     const x=type==='jib'?.5-u*(1-t):u*(1-t)-.5;
-     return [-x,Math.sin(Math.PI*u)*(1-t)*.77,t-.5];
+     const width=1-t;
+     const x=type==='jib'?u*width-.5:.5-u*width;
+     const belly=Math.sin(Math.PI*u)*(.68+.19*Math.sin(Math.PI*t));
+     return [x,(belly+.22*u)*width,t-.5];
    };
-   for(let i=0;i<8;i++){
-     const p=point(i/8,0),q=point((i+1)/8,0),r=point(.5,1);
-     tri(p,q,r);
+   for(let i=0;i<10;i++)for(let row=0;row<6;row++){
+     const u=i/10,v=(i+1)/10,t=row/6,b=(row+1)/6;
+     tri(point(u,t),point(v,t),point(u,b));
+     tri(point(u,b),point(v,t),point(v,b));
    }
    return new Float32Array(a);
  }
@@ -776,7 +852,7 @@ function create(canvas){
  if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));
  g.useProgram(program);
  const loc={};
- for(const n of ['vessels','center','rightV','upV','eyeV','camera','shiftX','span','detail','exaggerate','scaleModel','stage','extent','viewport','tt','surface','randomTex','shade','groundOrigin','groundTex','sites','foliage','finishes','glazing','streets','vista','palette','unit','pose','limeMap','woods'])loc[n]=g.getUniformLocation(program,n);
+ for(const n of ['vessels','tracks','wakeTurn','center','rightV','upV','eyeV','camera','shiftX','span','detail','exaggerate','scaleModel','stage','extent','viewport','tt','surface','randomTex','shade','groundOrigin','groundTex','sites','foliage','finishes','glazing','streets','vista','palette','unit','pose','limeMap','woods'])loc[n]=g.getUniformLocation(program,n);
  const tex=(unit,filter,wrap=g.CLAMP_TO_EDGE)=>{
    g.activeTexture(g.TEXTURE0+unit);
    const id=g.createTexture();g.bindTexture(g.TEXTURE_2D,id);
@@ -974,6 +1050,8 @@ function create(canvas){
   g.uniform4fv(loc.vessels,view.sailing(time?(time-view.departure)*.001:0));
   g.uniform4f(loc.pose,view.cx,view.cy,cs,sn);
   g.uniform1f(loc.unit,view.unit);
+  g.uniform4fv(loc.tracks,view.tracks);
+  g.uniform2fv(loc.wakeTurn,view.wakeTurn);
   const sites=new Float32Array(8);
   s.models.forEach((m,i)=>sites.set([...view.marks[i],view.pads[i][0],1],i*4));
   g.uniform4fv(loc.sites,sites);

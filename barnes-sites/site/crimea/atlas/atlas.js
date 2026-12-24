@@ -30,7 +30,7 @@
   'alchak-beach':['sudak','Побережье у скалистого мыса в восточной части бухты.'],
   'sudak-aqua':['sudak','Горки и бассейны у восточной оконечности набережной Судака.'],
   'nikita-garden':['yalta','Коллекция растений в террасных парках на приморском склоне.'],
-  'livadia-palace':['yalta','Белокаменный дворец с итальянским двориком в Ливадии.'],
+  'livadia-palace':['crimea','Белокаменный дворец с итальянским двориком в Ливадии.'],
   'massandra-palace':['yalta','Дворец с башнями и садовыми террасами над Массандрой.'],
   'yalta-beach':['yalta','Галечный пляж к востоку от ялтинского порта.'],
   'yalta-promenade':['yalta','Пешеходная набережная в центре Ялты с видом на порт.']
@@ -107,6 +107,8 @@
  </svg><span>Нажмите на город или проект</span>`;
 
  const ring=make('div','ba-mark',layer);
+ const placeDot=make('i','ba-point-location',layer);
+ placeDot.hidden=true;
  const pop=make('article','ba-popup',screen);pop.hidden=true;pop.setAttribute('aria-live','polite');
  const shot=make('img','',pop),meta=make('small','',pop),head=make('strong','',pop),desc=make('p','',pop);
  const close=make('button','ba-close',pop,'×');close.setAttribute('aria-label','Закрыть ориентир');
@@ -231,7 +233,13 @@
   return [width*.5*(1+v.shift)+dot(v.right)*v.f/d,height*(.5-v.offset*.5)-dot(v.up)*v.f/d];
  }
  function at(lon,lat,dz=0){
-  const [x,y]=scene.coord(lon,lat);
+  return projectedPosition(scene.coord(lon,lat),dz);
+ }
+ function landmarkPosition(o){
+  const point=scene.coord(o.lon,o.lat);
+  return scene.vista ? scene.vista.landmark(o.id,point) : point;
+ }
+ function projectedPosition([x,y],dz=0){
   let altitude=scene.altitude(x,y)+dz;
   if(vp.scenic){
     const d=scene.vista;
@@ -371,7 +379,7 @@
   if(main)layoutOverview();else for(const label of seaLabels)label.node.hidden=true;
   if(!main&&show&&ratio<3)for(const o of pois){
    if(o.scene!==scene.key||!['juma-jami','saki-lake','sudak-fortress','nikita-garden'].includes(o.id))continue;
-   const [x,y]=at(o.lon,o.lat);if(visible([x,y]))rect(x-9,y-9,18,18);
+   const [x,y]=projectedPosition(landmarkPosition(o));if(visible([x,y]))rect(x-9,y-9,18,18);
   }
   for(const m of pins){
    const model=scene.models.find(q=>q.slug===m.p.slug);
@@ -421,7 +429,7 @@
    const options=preview?[[0,-2.05],[-1,-1.76],[1,-1.76],[-1.8,0],[1.8,0],[0,1.78],[-2.8,-1.62],[2.8,-1.62],[-2.5,1.4],[2.5,1.4]]:
     [[0,-1.6],[1,-1.3],[-1,-1.3],[0,1.45],[0,-2.45],[1,0],[-1,0],[1.8,-1.8],[-1.8,1.8],[-1.8,-1.8],[1.8,1.8],[0,-3.65],[-4.2,-2.7],[4.2,-2.7]];
    const lift=({'juma-jami':99,'sudak-fortress':74,'saki-park':59,'nikita-garden':65,'massandra-palace':27})[o.id]||0;
-   const origin=at(o.lon,o.lat,vp.scenic*lift*vp.scale/vp.vistaScale);
+   const origin=projectedPosition(landmarkPosition(o),vp.scenic*lift*vp.scale/vp.vistaScale);
    if(vp.scenic>.5&&o.id==='nikita-garden')options.unshift([-2.36,-1.7],[-2.25,-1.25]);
    if(vp.scenic>.5&&o.id==='sudak-fortress')options.unshift([1.54,-1.09],[1.68,-.58]);
    position(m,origin,options);
@@ -430,8 +438,13 @@
     position(m,origin,[[0,-2],[-1,-2],[1,-2],[0,1.65]]);
    }
   }
+  placeDot.hidden=true;
   if(poi){
-   const [x,y]=at(poi.lon,poi.lat);
+   const [x,y]=projectedPosition(landmarkPosition(poi));
+   if(visible([x,y])){
+    placeDot.hidden=false;
+    placeNode(placeDot,x,y);
+   }
    const w=pop.offsetWidth,h=pop.offsetHeight;
    const left=clamp(x-w/2,9,width-w-9);
    const top=clamp(y>h+85?y-h-21:y+20,small?62:68,Math.max(66,height-h-67));
@@ -493,7 +506,7 @@
    anim={finish,frame:requestAnimationFrame(tick)};
   });
  }
- function clearPopup(){poi=null;pop.hidden=true;}
+ function clearPopup(){poi=null;pop.hidden=true;placeDot.hidden=true;}
  function stopTour(){touring=false;clearTimeout(timer);tour.textContent='▶ Облёт';tour.setAttribute('aria-pressed','false');}
  function interrupt(){
   window.BarnArrival?.finish();
@@ -507,7 +520,7 @@
   title.classList.toggle('ba-branded',regional);
   title.disabled=regional;
   if(regional&&window.BarnSignature){
-   if(!title.firstElementChild)title.replaceChildren(window.BarnSignature());
+   title.replaceChildren(window.BarnSignature());
    title.setAttribute('aria-label','Крым by BARN Estate');
    title.removeAttribute('title');
   }else{
@@ -637,11 +650,14 @@
    await change(o.scene);
    if(epoch!==token||scene.key!==o.scene)return;
   }
-  const [x,y]=scene.coord(o.lon,o.lat);
+  const [x,y]=landmarkPosition(o);
   if(move){
    if(city()){
     activeModel=null;sync();
-    const ok=await fly({...home(),x,y,offset:-.24,span:Math.min(home().span,Math.max(2900,(scene.vista?.w||0)*.46))},620);
+    const base=home();
+    const elevation=scene.vista?scene.vista.at(x,y):0;
+    const span=Math.min(base.span,Math.max(2900,(scene.vista?.w||0)*.46));
+    const ok=await fly({...base,x,y,elevation,offset:-.24,span},620);
     if(!ok)return;
    }
   }

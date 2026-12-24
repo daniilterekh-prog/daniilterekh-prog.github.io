@@ -613,3 +613,17 @@ html{scroll-padding-top:0}
  box-shadow:0 0 0 2px var(--ivory),0 4px 14px #071e3255;
 }
 .ba-fallback .ba-back{background:var(--glass);color:var(--ivory)}
+.ba-point-location {
+  position:absolute;
+  top:0;
+  left:0;
+  z-index:12;
+  pointer-events:none;
+  width:12px;
+  height:12px;
+  margin:-6px;
+  border:2px solid #fff9e9;
+  border-radius:50%;
+  background:#996633;
+  box-shadow:0 0 0 4px #f0d7a55c,0 1px 5px #0e2d38aa;
+}
